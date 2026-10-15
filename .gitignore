@@ -17,6 +17,7 @@ venv/
 # Experiment outputs
 results/
 logs/
+.build/
 
 # IDE
 .idea/

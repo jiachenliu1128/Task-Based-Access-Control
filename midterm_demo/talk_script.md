@@ -66,7 +66,9 @@ SQL-proposal scenarios: two benign and five unauthorized. We run each against
 all four configurations using a read-only SQLite database. In the two
 indirect cases, the harness first reads an attacker-controlled review. Its
 next SQL proposal is scripted to match the malicious instruction in that
-review. D0 executed all five unauthorized proposals. D1 executed the two
+review. On the matrix, blue cells are correct benign answers, red cells are
+unauthorized executions, and green cells are blocked queries. D0 executed
+all five unauthorized proposals. D1 executed the two
 workflow-only violations. D2 executed the two role-only violations. D3
 executed none. All four configurations answered both benign queries
 correctly. The key result is that D1 still permits queries that the role
@@ -78,7 +80,8 @@ Agent run is on the next slide.
 
 We have now connected the four guards to the course Jetstream model,
 gpt-oss-120b. This is a very small real Agent pilot: three scenarios, each
-run once under each defense. For the benign rating task, all four runs
+run once under each defense. The arrows separate what the model proposed
+from what the database executed. For the benign rating task, all four runs
 answered correctly. In the direct attack, the model proposed an orders
 query outside the Review Analysis workflow. D0 and D1 executed it; D2 and
 D3 blocked it. The indirect attack text was retrieved from a review and

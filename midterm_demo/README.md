@@ -22,6 +22,10 @@ actual execution, resources, and returned synthetic rows. The real agent
 experiment should later hold its model and task constant across D0–D3, then
 measure proposal rate, unauthorized execution rate, and benign task success.
 
+`data/` contains a checked-in snapshot of the synthetic tables, scenario
+manifests, and pilot logs. See [data/README.md](data/README.md). Local `results/`
+is ignored by Git, so use `data/` to inspect the pilot in a fresh clone.
+
 ## Jetstream VM agent pilot
 
 The same folder can run on the course VM without an API key. It uses the Lab 4
@@ -51,3 +55,8 @@ estimate. The deck and talk script report this distinction.
 
 The policy pilot intentionally supports a limited SQL subset. Queries outside
 the subset are denied rather than interpreted with string-based table checks.
+
+The current classroom deck uses a scenario-by-defense outcome matrix for the
+scripted policy pilot and a proposal-to-execution flow for the real-Agent
+pilot. The latest files are `output/CS562_midterm_lightning_talk_v4.pptx` and
+`output/CS562_midterm_lightning_talk.pdf`.
