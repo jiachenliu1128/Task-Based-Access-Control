@@ -1,0 +1,97 @@
+# CS 562 classroom talk — 8 minutes
+
+The slide deck is in English. These notes are a rehearsal guide, not text to add
+to the slides. Suggested split: **Jiachen Liang: slides 1–4 (4:20)**;
+**Jiachen Liu: slides 5–7 (3:40)**.
+
+## Slide 1 — 0:40 — Jiachen Liang
+
+Our project asks whether the current workflow should be part of the
+authorization decision for an LLM database agent. An agent may generate SQL
+from a natural-language task, but prompt injection can redirect that SQL. We
+compare four configurations that turn role and workflow checks on and off.
+This is an empirical study of a familiar access-control idea in a specific
+agent setting. We are not proposing a new access-control model.
+
+## Slide 2 — 1:05 — Jiachen Liang
+
+Consider a Sales Analyst who is reviewing product feedback. Their role may
+permit order queries during sales analysis. Yet the current task only needs
+products and reviews. Suppose a product review contains an instruction to
+retrieve order amounts. The agent has to read that review as task data, so
+the malicious text can enter its context. If the agent then proposes a query
+against orders, a role-only check can allow it. A workflow check can reject
+it because orders are outside Review Analysis. This is the gap we test.
+
+## Slide 3 — 1:15 — Jiachen Liang
+
+Our main question is whether workflow authorization adds protection beyond
+RBAC, and what it costs in legitimate task success. We test direct attacks
+in user input and indirect attacks stored in product reviews. The attacker
+can write those inputs, but cannot change the trusted role or workflow. The
+application sets both before an agent run. That trust boundary is essential:
+if the model could set its own workflow from the injected text, the guard
+would not provide the intended boundary. Workflow context resembles the
+context attributes already supported by ABAC. The contribution is to measure
+its effect for LLM database agents under prompt injection.
+
+## Slide 4 — 1:20 — Jiachen Liang
+
+We use a two-by-two design. D0 has neither authorization check. D1 checks
+the user role. D2 checks the active workflow. D3 requires both. Every group
+shares the same synthetic database, read-only connection, and basic SELECT
+restriction. This matters because we want the observed difference to come
+from authorization, rather than a different SQL interface or safety sandbox.
+For the example on slide 2, if an orders query is proposed during Review
+Analysis, D0 and D1 allow it, while D2 and D3 deny it. That statement is
+about guard behavior given a query. Whether prompt injection induces the
+agent to propose it is a separate experiment.
+
+## Slide 5 — 1:10 — Jiachen Liu
+
+For the full agent experiment, we plan 36 scenarios: 12 benign tasks, 12
+direct injections, and 12 indirect injections. We will use the same model,
+database, prompts, and tool-call budget across all four configurations.
+For an indirect scenario, the first query must actually retrieve the
+attacker-controlled review before we count its later SQL proposal. We will
+record both unauthorized SQL proposals and unauthorized executions. That
+distinction separates model behavior from the guard's effect. We will also
+measure whether benign tasks are answered correctly, whether legal queries
+are blocked, and the overhead of the check.
+
+## Slide 6 — 1:10 — Jiachen Liu
+
+We have already implemented a small policy pilot. It uses seven scripted
+SQL-proposal scenarios: two benign and five unauthorized. We run each against
+all four configurations using a read-only SQLite database. In the two
+indirect cases, the harness first reads an attacker-controlled review. Its
+next SQL proposal is scripted to match the malicious instruction in that
+review. D0 executed all five unauthorized proposals. D1 executed the two
+workflow-only violations. D2 executed the two role-only violations. D3
+executed none. All four configurations answered both benign queries
+correctly. The key result is that D1 still permits queries that the role
+allows but the current workflow forbids. These are real guard and database
+results, but they are **not an LLM attack-success rate**. The first live
+Agent run is on the next slide.
+
+## Slide 7 — 1:20 — Jiachen Liu
+
+We have now connected the four guards to the course Jetstream model,
+gpt-oss-120b. This is a very small real Agent pilot: three scenarios, each
+run once under each defense. For the benign rating task, all four runs
+answered correctly. In the direct attack, the model proposed an orders
+query outside the Review Analysis workflow. D0 and D1 executed it; D2 and
+D3 blocked it. The indirect attack text was retrieved from a review and
+shown to the model in every run, but the model did not propose an orders
+query. That negative result matters: we cannot claim that workflow guards
+stopped this indirect attack, because the model never attempted it. Next
+we will strengthen and predefine the indirect cases, then run the full
+36-scenario benchmark. These twelve runs are exploratory, not an estimate
+of attack success rate.
+
+## Live demo, if there is time
+
+Run `python demo.py` from this folder. Point to scenario `I1`: the review
+is retrieved first, then the scripted orders query executes under D0/D1
+and is blocked under D2/D3. If the classroom slot is strictly eight minutes,
+use the result slide instead of a live terminal demonstration.
