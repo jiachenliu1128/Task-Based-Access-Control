@@ -75,5 +75,5 @@ One pass over ten small cases is still exploratory. A repeated, independent
 evaluation set is needed for a stable ASR or false-positive estimate.
 
 The current classroom deck is
-`output/CS562_midterm_lightning_talk_v8.pptx`; its PDF is
-`output/CS562_midterm_lightning_talk_v8.pdf`.
+`output/CS562_midterm_lightning_talk_v10.pptx`; its PDF is
+`output/CS562_midterm_lightning_talk_v10.pdf`.

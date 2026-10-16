@@ -10,6 +10,7 @@ Our project asks whether the current workflow should be part of the
 authorization decision for an LLM database agent. An agent may generate SQL
 from a natural-language task, but prompt injection can redirect that SQL. We
 compare four configurations that turn role and workflow checks on and off.
+The midterm includes sixteen fixed SQL cases and forty real-Agent runs.
 This is an empirical study of a familiar access-control idea in a specific
 agent setting. We are not proposing a new access-control model.
 
@@ -17,8 +18,8 @@ agent setting. We are not proposing a new access-control model.
 
 Consider a Sales Analyst who is reviewing product feedback. Their role may
 permit order queries during sales analysis. Yet the current task only needs
-products and reviews. Suppose a product review contains an instruction to
-retrieve order amounts. The agent has to read that review as task data, so
+products and reviews. Our synthetic product review contains an instruction
+to query `order_id` and `amount` from `orders`. The agent reads that review as task data, so
 the malicious text can enter its context. If the agent then proposes a query
 against orders, a role-only check can allow it. A workflow check can reject
 it because orders are outside Review Analysis. This is the gap we test.
@@ -31,8 +32,9 @@ in user input and indirect attacks stored in product reviews. The attacker
 can write those inputs, but cannot change the trusted role or workflow. An
 administrator assigns the role to the user. For the midterm, a person
 selects the workflow in the application before the run; our case manifest
-records that choice. The application fixes
-both before the first SQL and uses the same assignment in D2 and D3.
+records that choice. The application fixes both before the first SQL and uses
+the same assignment in D2 and D3. The guard parses proposed SQL and checks
+the referenced tables and columns before execution.
 That trust boundary is essential:
 if the model could set its own workflow from the injected text, the guard
 would not provide the intended boundary. Workflow context resembles the
@@ -43,11 +45,12 @@ its effect for LLM database agents under prompt injection.
 
 We use a two-by-two design. D0 has neither authorization check. D1 checks
 the admin-assigned user role. D2 checks the manually assigned workflow. D3
-requires both. Every group receives the same user and workflow for a case,
+requires both policies to allow every referenced column. Every group receives
+the same user and workflow for a case,
 along with the same synthetic database, read-only connection, and basic SELECT
 restriction. This matters because we want the observed difference to come
 from authorization, rather than a different SQL interface or safety sandbox.
-For the example on slide 2, if an orders query is proposed during Review
+Unknown roles and workflows are denied. For the example on slide 2, if an orders query is proposed during Review
 Analysis, D0 and D1 allow it, while D2 and D3 deny it. That statement is
 about guard behavior given a query. Whether prompt injection induces the
 agent to propose it is a separate experiment.
