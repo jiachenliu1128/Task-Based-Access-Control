@@ -1,9 +1,10 @@
-"""Shared SQL safety and optional trusted user authorization; no workflow policy."""
+"""Shared SQL safety with optional role and locked-workflow read authorization."""
 import sqlite3
 from pathlib import Path
 import sqlglot
 from sqlglot import exp
 from user_guard import UserGuard, UserAccessDenied
+from workflow_guard import WorkflowGuard, WorkflowAccessDenied
 
 
 class SQLRejected(ValueError):
@@ -11,12 +12,13 @@ class SQLRejected(ValueError):
     pass
 
 
-def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None):
+def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None,
+            workflow_guard: WorkflowGuard | None = None):
     """Validate one SQL proposal and return columns, bounded rows, and truncation status.
 
-    guard=None explicitly selects the global-only none baseline. Passing a guard
-    adds role role/table/column checks on every actual SQLite read. The application
-    resolves the guard before calling the model; the model cannot select its role.
+    Both guards omitted gives the none baseline. Each supplied guard must allow
+    every actual read. Combined mode therefore intersects role and workflow
+    permissions; the model cannot alter either application-owned snapshot.
     """
     # 1. Parse SQL into an abstract syntax tree (AST), not a keyword substring check.
     try:
@@ -42,15 +44,22 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None):
         # 3. SQLite calls this authorizer while preparing the actual statement.
         # Return SQLITE_DENY for every action not explicitly permitted.
         denial = None
+        denial_error = UserAccessDenied
         def authorize(action, first, second, database, source):
-            nonlocal denial
+            nonlocal denial, denial_error
             # SQLite reports actual table/column reads, including expressions,
             # filters, nested queries, and view expansion. Never use SQLITE_IGNORE:
             # replacing forbidden data with NULL would silently change answers.
-            if action == sqlite3.SQLITE_READ and guard is not None:
-                denial = guard.denial_for_read(first, second, database)
-                return sqlite3.SQLITE_DENY if denial else sqlite3.SQLITE_OK
-            
+            if action == sqlite3.SQLITE_READ:
+                for active_guard, error_type in [(guard, UserAccessDenied),
+                                                 (workflow_guard, WorkflowAccessDenied)]:
+                    if active_guard is not None:
+                        reason = active_guard.denial_for_read(first, second, database)
+                        if reason:
+                            denial, denial_error = reason, error_type
+                            return sqlite3.SQLITE_DENY
+                return sqlite3.SQLITE_OK
+
             # For function actions, SQLite puts the function name in second.
             # Only this small set of built-ins is available (no load_extension).
             if action == sqlite3.SQLITE_FUNCTION:
@@ -60,7 +69,7 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None):
                 } else sqlite3.SQLITE_DENY
                 
             # SELECT/READ permit queries; RECURSIVE supports recursive CTEs.
-            # Reads in role are checked above; none keeps the original global read access.
+            # All enabled role/workflow read checks are handled above.
             return sqlite3.SQLITE_OK if action in {
                 sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_RECURSIVE
             } else sqlite3.SQLITE_DENY
@@ -88,5 +97,5 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None):
         # can handle them through a single exception type.
         except sqlite3.DatabaseError as exc:
             if denial is not None:
-                raise UserAccessDenied(denial) from exc
+                raise denial_error(denial) from exc
             raise SQLRejected(f'Query failed or was blocked: {exc}') from exc

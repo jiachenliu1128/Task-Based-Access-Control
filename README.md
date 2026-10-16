@@ -12,8 +12,10 @@ src/
   executor.py    # Shared SQL restrictions and execution
   evaluate.py    # Small end-to-end evaluation
   user_guard.py  # User identity and role permissions
+  workflow_guard.py # Authorized workflows and locked session permissions
 configs/
   user_policy.json # Users, roles, and column grants
+  workflow_policy.json # Allowed workflows and workflow column grants
 tests/          # Offline execution tests
 data/           # Generated database (ignored by Git)
 docs/           # Usage guide
@@ -29,8 +31,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python src/cli.py --init-db  # First time only; refuses to replace an existing database
-python src/cli.py --user maintainer --prompt "How many open tickets are there?"
-python src/cli.py --user maintainer
+python src/cli.py --workflow ticket_triage --user maintainer --prompt "How many open tickets are there?"
+python src/cli.py --workflow ticket_triage --user maintainer
 ```
 
 ```sh
@@ -43,3 +45,12 @@ See [the usage guide](docs/basic-agent.md) for model settings and SQL restrictio
 For a file-by-file explanation, see [the code walkthrough](docs/code-walkthrough.md).
 
 For role user permissions and the updated commands, see [the user guard guide](docs/user-guard.md).
+
+Workflow selection is explicit through `--workflow` and stays locked for the session.
+Automatic classification code is retained but is not called by CLI or evaluation. To enforce both guards:
+
+```sh
+python src/cli.py --workflow ticket_triage --user maintainer --defense user_workflow
+```
+
+All four defense modes require `--user` and `--workflow`. See [the workflow guide](docs/workflow-guard.md).

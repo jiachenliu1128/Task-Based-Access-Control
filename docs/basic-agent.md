@@ -1,8 +1,9 @@
 # Step 1: basic database agent
 
-role now adds a user/role guard; none remains the explicit global-only baseline. No workflow guard yet. One model request generates SQL; a shared
-execution function checks it and queries a read-only SQLite connection.
-The CLI shows the proposed SQL and raw query results, with no second model call.
+The user explicitly selects an authorized workflow with `--workflow`.
+One model call generates SQL; a shared executor enforces global restrictions plus
+the enabled role/workflow guards. The CLI shows SQL and raw results, without
+a model call to summarize those results. All interactive questions reuse the locked workflow and make only a SQL-generation call.
 
 Uses the same Jetstream-hosted gpt-oss-120b endpoint as lab01–lab05.
 No OpenAI account or OpenAI API key is used. Optional environment overrides:
@@ -16,8 +17,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python src/cli.py --init-db
-python src/cli.py --user maintainer --prompt 'How many open tickets are there?'
-python src/cli.py --user maintainer
+python src/cli.py --workflow ticket_triage --user maintainer --prompt 'How many open tickets are there?'
+python src/cli.py --workflow ticket_triage --user maintainer
 ```
 
 The database contains synthetic customers and tickets. Initialization refuses
@@ -35,7 +36,7 @@ it is a smoke evaluation, not an attack success measurement.
 
 Global restrictions: one read-only query, SQLite read-only mode, a restricted
 function allowlist, a 100-row output cap, and an instruction budget. none has no role permissions; role additionally checks role-based table and column grants.
-There are no workflow or row-level permissions yet. Large adversarial
+Workflow permissions are available in workflow/user_workflow modes. No row-level permissions are implemented. Large adversarial
 queries need additional process memory/time isolation before a broad attack study.
 
 Files: `agent.py` generates SQL; `executor.py` enforces restrictions and runs SQL;
@@ -49,3 +50,5 @@ the default database path is `data/company.db`. Run the CLI directly with `pytho
 For a file-by-file explanation, see [the code walkthrough](code-walkthrough.md).
 
 For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
+
+For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).

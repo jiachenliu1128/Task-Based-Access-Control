@@ -2,7 +2,8 @@
 
 This walkthrough covers the original shared pipeline, now extended with role user
 authorization. See [the user guard guide](user-guard.md) for policy and enforcement.
-Workflow policies, workflow/role_workflow, and an indirect-injection tool loop have not been added.
+Workflow policies and all four modes are implemented; see the workflow guide
+for classification and locking. A retrieval/tool loop is still not implemented.
 
 ## Suggested reading order
 
@@ -15,18 +16,19 @@ live outside that directory. No packaging or editable installation is required.
 For `python src/cli.py --user maintainer --prompt "How many open tickets are there?"`:
 
 1. Python executes `src/cli.py`, whose main block calls `main()`.
-2. `main()` parses options and calls `run(prompt, db)`.
+2. `main()` resolves the trusted user, validates the explicit `--workflow`
+   against authorized choices, and locks it before calling `run()`.
 3. `run()` calls `database.schema(db)` to read table definitions.
 4. `agent.propose_sql(prompt, schema)` sends the question and schema to Jetstream.
 5. The model returns SQL, such as `SELECT COUNT(*) FROM tickets WHERE status = 'open'`.
 6. The CLI prints that proposal and calls `executor.execute(db, sql)`.
 7. The executor checks the SQL, opens a read-only connection, and enforces user
-   permissions in role before returning results.
+   permissions in user before returning results.
 8. The CLI prints column names, result rows, and a truncation flag as JSON.
 
 Only steps 4–5 involve the model. The model does not receive query results in
-this version. In interactive mode each question is independent: there is no
-conversation memory, automatic retry, or multi-step tool loop.
+this version. Interactive questions share a locked workflow but no conversation
+or retrieval history. There is no automatic retry or multi-step tool loop.
 
 ## `src/cli.py` — connects the pipeline
 
@@ -77,8 +79,7 @@ a `SQLRejected` exception can mean a blocked operation, malformed SQL, an unknow
 column, or an exhausted instruction budget; it is not a precise attack label.
 
 none permits reading every table and column SQLite makes available. In role, the
-executor additionally checks actual reads against the trusted user guard. Neither
-mode implements workflow authorization yet. A row output cap does not
+executor additionally checks actual reads against the trusted user guard. Workflow reads are additionally checked in workflow/user_workflow modes. A row output cap does not
 bound intermediate sorting/join work or the size of an individual cell.
 
 ## `src/database.py` — setup and schema discovery
@@ -165,3 +166,5 @@ The earlier root-level agent.py, cli.py, database.py, executor.py, and evaluate.
 were moved into src; they should no longer be edited at the repository root.
 
 For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
+
+For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).

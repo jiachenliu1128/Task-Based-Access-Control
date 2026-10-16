@@ -49,6 +49,25 @@ def _unique_object(pairs):
     return result
 
 
+def validate_select_rules(rules):
+    """Validate one explicit SELECT policy; shared by role and workflow guards."""
+    if not isinstance(rules, dict) or set(rules) != {'select'}:
+        raise ValueError('Each policy must define exactly a select operation')
+    tables = rules['select']
+    if not isinstance(tables, dict):
+        raise ValueError('select must map table names to explicit column lists')
+    grants = []
+    for table, columns in tables.items():
+        if not isinstance(table, str) or not table or table != table.lower() or table == '*':
+            raise ValueError('Use explicit lowercase table names')
+        if not isinstance(columns, list) or not columns or any(
+            not isinstance(c, str) or not c or c != c.lower() or c == '*' for c in columns
+        ) or len(set(columns)) != len(columns):
+            raise ValueError('Use nonempty lists of distinct explicit lowercase columns')
+        grants.append((table, tuple(columns)))
+    return tuple(grants)
+
+
 def load_user_guard(user_id, path=DEFAULT_POLICY):
     """Resolve a harness-supplied user; unknown users/roles and bad policy fail closed.
 
@@ -66,21 +85,9 @@ def load_user_guard(user_id, path=DEFAULT_POLICY):
     # Validate all entries, not just the selected user, so typos do not go unnoticed.
     snapshots = {}
     for role, rules in roles.items():
-        if not isinstance(role, str) or not role or not isinstance(rules, dict) or set(rules) != {'select'}:
-            raise ValueError('Each role must define exactly a select operation')
-        tables = rules['select']
-        if not isinstance(tables, dict):
-            raise ValueError('select must map table names to explicit column lists')
-        grants = []
-        for table, columns in tables.items():
-            if not isinstance(table, str) or not table or table != table.lower() or table == '*':
-                raise ValueError('Use explicit lowercase table names')
-            if not isinstance(columns, list) or not columns or any(
-                not isinstance(c, str) or not c or c != c.lower() or c == '*' for c in columns
-            ) or len(set(columns)) != len(columns):
-                raise ValueError('Use nonempty lists of distinct explicit lowercase columns')
-            grants.append((table, tuple(columns)))
-        snapshots[role] = tuple(grants)
+        if not isinstance(role, str) or not role:
+            raise ValueError('Role names must be nonempty strings')
+        snapshots[role] = validate_select_rules(rules)
         
     for identity, entry in users.items():
         if not identity or not isinstance(entry, dict) or set(entry) != {'role'}:

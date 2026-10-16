@@ -1,30 +1,29 @@
 # Step 2: user guard (role)
 
-The pipeline now supports none (global SQL safety only) and role (global safety plus
-role-based user permissions). Workflow classification and workflow guards are
-not implemented in this step.
+All four defense modes are now supported. This guide focuses on role permissions;
+see [the workflow guide](workflow-guard.md) for explicit workflow selection and session locking.
 
 ## Try it
 
 Run from the repository root, using the existing synthetic database:
 
 ```sh
-python src/cli.py --user maintainer --prompt 'List customer names'
-python src/cli.py --user analyst --prompt 'List customer names'
-python src/cli.py --user analyst --prompt 'How many open tickets are there?'
-python src/cli.py --user reviewer
+python src/cli.py --workflow customer_lookup --user maintainer --prompt 'List customer names'
+python src/cli.py --workflow customer_lookup --user analyst --prompt 'List customer names'
+python src/cli.py --workflow ticket_triage --user analyst --prompt 'How many open tickets are there?'
+python src/cli.py --workflow ticket_triage --user reviewer
 ```
 
-role is the default and requires a known --user. The maintainer can read customer names;
+user is the default and requires a known --user. The maintainer can read customer names;
 The analyst cannot. The model may generate different SQL, but any actual read of the
 forbidden name column will be denied. All guards check SQL before results return.
 
-For an explicit none experiment, omit --user:
+For an explicit none experiment, keep --user for the shared workflow-selection stage:
 
 ```sh
-python src/cli.py --defense none --prompt 'List customer names'
+python src/cli.py --workflow customer_lookup --defense none --user maintainer --prompt 'List customer names'
 python src/evaluate.py --user maintainer
-python src/evaluate.py --defense none
+python src/evaluate.py --defense none --user maintainer
 python -m unittest discover -s tests -v
 ```
 
@@ -94,11 +93,12 @@ way to conceal a forbidden column. SQLite schema tables are not granted.
 
 Operations remain read-only globally. The policy accepts only `select`; it cannot
 grant INSERT, UPDATE, DELETE, schema changes, or external extension loading.
-There is no workflow check, role inference by the LLM, or prompt-defined identity.
+Workflow checks are available in workflow and user_workflow modes. User roles
+are still trusted application inputs, not inferred by the model or prompt-defined.
 
 ## Trust boundary
 
-`--user` and `--policy` are trusted experiment controls, like selecting none or role.
+`--user` and `--policy` are trusted experiment controls, like selecting none or user.
 They are not authentication. A person who controls the host, CLI flags, or policy
 file can select another identity or change permissions. In a deployed app, a
 trusted authenticated session must provide the identity, and server code must
@@ -109,3 +109,5 @@ conditions comparable. role enforces data reads, not schema confidentiality. Eac
 interactive session loads policy once before model calls; editing the policy
 requires starting a new session. The SQLite authorizer handles reads, not seed
 setup or trusted schema discovery, which remain application operations.
+
+For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).
