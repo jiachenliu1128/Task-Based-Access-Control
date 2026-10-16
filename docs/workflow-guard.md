@@ -38,7 +38,7 @@ query-time user column permissions are applied only in user/user_workflow modes.
 | Workflow | SELECT grants |
 | --- | --- |
 | customer_lookup | customers.id/name/city |
-| ticket_triage | tickets.id/customer_id/status/body; customers.id |
+| ticket_triage | tickets.id/customer_id/status/body; no customers access |
 
 | Defense | User read checks | Workflow read checks |
 | --- | --- | --- |
@@ -95,3 +95,5 @@ src/executor.py checks user and/or workflow reads at SQLite's execution boundary
 CLI identity and policy flags are trusted research controls, not authentication.
 A deployed service must obtain identity from its authenticated session and protect
 configuration files. Existing user policy permissions and database contents are unchanged.
+
+For the dedicated combination guard and policy intersection example, see [UserWorkflowGuard](user-workflow-guard.md).

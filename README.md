@@ -12,6 +12,7 @@ src/
   executor.py    # Shared SQL restrictions and execution
   evaluate.py    # Small end-to-end evaluation
   user_guard.py  # User identity and role permissions
+  user_workflow_guard.py # Intersection of existing user and workflow guards
   workflow_guard.py # Authorized workflows and locked session permissions
 configs/
   user_policy.json # Users, roles, and column grants
@@ -54,3 +55,5 @@ python src/cli.py --workflow ticket_triage --user maintainer --defense user_work
 ```
 
 All four defense modes require `--user` and `--workflow`. See [the workflow guide](docs/workflow-guard.md).
+
+Combined permissions are derived from both existing policies. See [the intersection guide](docs/user-workflow-guard.md) for the analyst + ticket_triage example and its permission matrix.

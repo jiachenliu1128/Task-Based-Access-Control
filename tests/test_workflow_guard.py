@@ -16,6 +16,7 @@ from cli import main, select_workflow
 from database import seed
 from executor import execute, SQLRejected
 from user_guard import load_user_guard, UserAccessDenied
+from user_workflow_guard import UserWorkflowAccessDenied
 from workflow_guard import load_workflows, WorkflowAccessDenied
 
 
@@ -52,7 +53,7 @@ class WorkflowGuardTests(unittest.TestCase):
 
     def test_workflow_allows_ticket_reads(self):
         self.assertEqual(execute(self.db, 'SELECT COUNT(*) FROM tickets', workflow_guard=self.ticket)['rows'], [(3,)])
-        self.assertTrue(execute(self.db, 'SELECT t.body FROM tickets t JOIN customers c ON t.customer_id=c.id', workflow_guard=self.ticket)['rows'])
+        self.assertTrue(execute(self.db, 'SELECT body FROM tickets', workflow_guard=self.ticket)['rows'])
 
     def test_workflow_denies_hidden_column_reads(self):
         for sql in ['SELECT name FROM customers', 'SELECT * FROM customers',
@@ -81,7 +82,7 @@ class WorkflowGuardTests(unittest.TestCase):
                     if allowed:
                         self.assertTrue(execute(self.db, 'SELECT name FROM customers', **kwargs)['rows'])
                     else:
-                        with self.assertRaises((UserAccessDenied, WorkflowAccessDenied)):
+                        with self.assertRaises((UserAccessDenied, WorkflowAccessDenied, UserWorkflowAccessDenied)):
                             execute(self.db, 'SELECT name FROM customers', **kwargs)
 
     def test_global_restrictions_still_apply(self):

@@ -5,6 +5,7 @@ import sqlglot
 from sqlglot import exp
 from user_guard import UserGuard, UserAccessDenied
 from workflow_guard import WorkflowGuard, WorkflowAccessDenied
+from user_workflow_guard import UserWorkflowGuard, UserWorkflowAccessDenied
 
 
 class SQLRejected(ValueError):
@@ -12,7 +13,7 @@ class SQLRejected(ValueError):
     pass
 
 
-def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None,
+def execute(path, sql, row_limit=100, *, guard: UserGuard | UserWorkflowGuard | None = None,
             workflow_guard: WorkflowGuard | None = None):
     """Validate one SQL proposal and return columns, bounded rows, and truncation status.
 
@@ -20,6 +21,15 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None,
     every actual read. Combined mode therefore intersects role and workflow
     permissions; the model cannot alter either application-owned snapshot.
     """
+    # Preserve the existing execute(..., guard=user, workflow_guard=workflow) API.
+    # Both the CLI and evaluation use it; route it through the dedicated composer.
+    if isinstance(guard, UserWorkflowGuard) and workflow_guard is not None:
+        raise ValueError('Pass either a combined guard or separate guards, not both')
+    if guard is not None and workflow_guard is not None:
+        guard = UserWorkflowGuard(guard, workflow_guard)
+        workflow_guard = None
+    user_error = UserWorkflowAccessDenied if isinstance(guard, UserWorkflowGuard) else UserAccessDenied
+
     # 1. Parse SQL into an abstract syntax tree (AST), not a keyword substring check.
     try:
         statements = sqlglot.parse(sql, read='sqlite')
@@ -51,7 +61,7 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None,
             # filters, nested queries, and view expansion. Never use SQLITE_IGNORE:
             # replacing forbidden data with NULL would silently change answers.
             if action == sqlite3.SQLITE_READ:
-                for active_guard, error_type in [(guard, UserAccessDenied),
+                for active_guard, error_type in [(guard, user_error),
                                                  (workflow_guard, WorkflowAccessDenied)]:
                     if active_guard is not None:
                         reason = active_guard.denial_for_read(first, second, database)

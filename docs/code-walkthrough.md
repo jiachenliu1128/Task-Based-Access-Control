@@ -168,3 +168,5 @@ were moved into src; they should no longer be edited at the repository root.
 For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
 
 For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).
+
+For the dedicated combination guard and policy intersection example, see [UserWorkflowGuard](user-workflow-guard.md).
