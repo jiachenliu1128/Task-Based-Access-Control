@@ -134,7 +134,7 @@ class TaskGuardTests(unittest.TestCase):
             classifier.assert_not_called()
             self.assertEqual(sql.call_count,3)
             self.assertTrue(all(call.kwargs['task'].name=='ticket_triage' for call in sql.call_args_list))
-            self.assertIn('Task ticket_triage',errors.getvalue())
+            self.assertIn('blocked by TaskGuard: task=ticket_triage',errors.getvalue())
 
     def test_invalid_explicit_selection_never_calls_model(self):
         for name in ['ticket_triage', 'unknown', 'auto']:

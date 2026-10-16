@@ -23,20 +23,22 @@ class UserGuard:
 
     def denial_for_read(self, table, column, database):
         """Return a reason on denial, or None when this SELECT read is allowed."""
-        # SQLite can omit the database name for columnless reads such as COUNT(*).
-        # ATTACH is globally forbidden, so accept that special case only.
-        if database != 'main' and not (database is None and column == ''):
-            return 'Only the main database is authorized'
-        
-        for permitted_table, columns in self.grants:
-            if table.lower() == permitted_table:
-                # SQLite may report an empty column for COUNT(*) or SELECT 1 FROM
-                # a table. A granted table permits counting its rows, not reading
-                # any undeclared column. This behavior is part of our policy.
-                if column == '' or column.lower() in columns:
-                    return None
-                return f'{self.user_id} ({self.role}) cannot SELECT {table}.{column}'
-        return f'{self.user_id} ({self.role}) cannot SELECT from {table}'
+        reason = read_denial(self.grants, table, column, database)
+        return f'[UserGuard] user={self.user_id}, role={self.role}: {reason}' if reason else None
+
+
+def read_denial(grants, table, column, database):
+    """Shared permission decision with no user/task-specific display formatting."""
+    # SQLite may omit the database for columnless reads such as COUNT(*).
+    if database != 'main' and not (database is None and column == ''):
+        return 'Only the main database is authorized'
+    for permitted_table, columns in grants:
+        if table.lower() == permitted_table:
+            # A table grant permits counting rows, but not undeclared named columns.
+            if column == '' or column.lower() in columns:
+                return None
+            return f'cannot SELECT {table}.{column}'
+    return f'cannot SELECT from {table}'
 
 
 def _unique_object(pairs):
@@ -96,7 +98,7 @@ def load_user_guard(user_id, path=DEFAULT_POLICY):
             raise ValueError(f'Unknown role for user {identity}')
         
     if user_id not in users:
-        raise UserAccessDenied(f'Unknown user: {user_id}')
+        raise UserAccessDenied(f'[UserGuard] Unknown user: {user_id}')
     role = users[user_id]['role']
     
     return UserGuard(user_id, role, snapshots[role])

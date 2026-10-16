@@ -42,5 +42,8 @@ class UserTaskGuard:
         for label, guard in [('User', self.user_guard), ('Task', self.task_guard)]:
             reason = guard.denial_for_read(table, column, database)
             if reason:
-                return f'UserTaskGuard rejected by {label}: {reason}'
+                # Keep the selected combined mode and the first blocking guard
+                # visible, without duplicating its bracketed label.
+                detail = reason.removeprefix(f'[{label}Guard] ')
+                return f'[UserTaskGuard] blocked by {label}Guard: {detail}'
         return None

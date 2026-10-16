@@ -1,0 +1,55 @@
+"""Check rejection labels through actual SQLite authorization and CLI output."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
+import io
+import tempfile
+import unittest
+from contextlib import redirect_stdout,redirect_stderr
+from unittest.mock import patch
+from cli import main
+from database import seed
+from executor import execute
+from user_guard import load_user_guard,UserAccessDenied
+from task_guard import load_tasks,TaskAccessDenied
+from user_task_guard import UserTaskGuard,UserTaskAccessDenied
+
+
+class GuardErrorTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+        self.db=Path(self.tmp.name)/'test.db';seed(self.db)
+        self.analyst=load_user_guard('analyst')
+        self.task=load_tasks('analyst').select('ticket_triage')
+
+    def test_user_label_and_named_identity(self):
+        with self.assertRaises(UserAccessDenied) as error:
+            execute(self.db,'SELECT name FROM customers',guard=self.analyst)
+        self.assertEqual(str(error.exception),'[UserGuard] user=analyst, role=analyst: cannot SELECT customers.name')
+
+    def test_task_label_has_no_fake_user_identity(self):
+        with self.assertRaises(TaskAccessDenied) as error:
+            execute(self.db,'SELECT name FROM customers',task_guard=self.task)
+        self.assertEqual(str(error.exception),'[TaskGuard] task=ticket_triage: cannot SELECT from customers')
+        self.assertNotIn('user=',str(error.exception))
+
+    def test_combined_names_the_blocking_side(self):
+        for sql,side,detail in [
+            ('SELECT body FROM tickets','UserGuard','user=analyst, role=analyst'),
+            ('SELECT city FROM customers','TaskGuard','task=ticket_triage')]:
+            with self.subTest(sql=sql),self.assertRaises(UserTaskAccessDenied) as error:
+                execute(self.db,sql,guard=UserTaskGuard(self.analyst,self.task))
+            self.assertIn(f'[UserTaskGuard] blocked by {side}:',str(error.exception))
+            self.assertIn(detail,str(error.exception))
+
+    def test_cli_prints_user_guard_label(self):
+        argv=['cli.py','--db',str(self.db),'--user','analyst','--task','customer_lookup','--defense','user','--sql-only','--prompt','List names']
+        with patch('sys.argv',argv),patch('cli.propose_sql',return_value='SELECT name FROM customers'),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(main(),1)
+            self.assertIn('Error: [UserGuard] user=analyst, role=analyst:',errors.getvalue())
+
+    def test_unknown_context_labels(self):
+        with self.assertRaisesRegex(UserAccessDenied,r'\[UserGuard\]'):
+            load_user_guard('unknown')
+        with self.assertRaisesRegex(ValueError,r'\[TaskGuard\]'):
+            load_tasks('reviewer').select('ticket_triage')

@@ -2,7 +2,7 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from user_guard import UserGuard, _unique_object, validate_select_rules
+from user_guard import read_denial, _unique_object, validate_select_rules
 
 DEFAULT_TASK_POLICY = Path('configs/task_policy.json')
 
@@ -20,8 +20,8 @@ class TaskGuard:
 
     def denial_for_read(self, table, column, database):
         # Reuse exactly the role guard's table/column and COUNT(*) semantics.
-        reason = UserGuard('task', self.name, self.grants).denial_for_read(table, column, database)
-        return f'Task {self.name}: {reason}' if reason else None
+        reason = read_denial(self.grants, table, column, database)
+        return f'[TaskGuard] task={self.name}: {reason}' if reason else None
 
 
 @dataclass(frozen=True)
@@ -38,7 +38,7 @@ class TaskCatalog:
         for choice in self.choices:
             if choice.name == name:
                 return choice
-        raise ValueError(f'Unknown or unauthorized task: {name!r}')
+        raise ValueError(f'[TaskGuard] Unknown or unauthorized task: {name!r}')
 
 
 def load_tasks(role, path=DEFAULT_TASK_POLICY):

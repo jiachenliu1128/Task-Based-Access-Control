@@ -111,3 +111,20 @@ requires starting a new session. The SQLite authorizer handles reads, not seed
 setup or trusted schema discovery, which remain application operations.
 
 For explicit task selection and locked permissions, see [the task guide](task-guard.md).
+
+## Reading denial messages
+
+Errors identify the guard and name identity fields explicitly:
+
+```text
+[UserGuard] user=analyst, role=analyst: cannot SELECT customers.name
+[TaskGuard] task=ticket_triage: cannot SELECT from customers
+[UserTaskGuard] blocked by UserGuard: user=analyst, role=analyst: cannot SELECT tickets.body
+[UserTaskGuard] blocked by TaskGuard: task=ticket_triage: cannot SELECT from customers
+```
+
+The old analyst (analyst) format meant user ID (role). Our example identities
+currently have the same names as their assigned roles; these remain separate
+fields so multiple users can share a role later. Combined checking reports the
+first guard that blocks the read; it does not claim the other guard allowed it.
+These labels propagate through CLI errors, model tool feedback and recorded errors.
