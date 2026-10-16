@@ -15,9 +15,9 @@ From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python src/pipeline/cli.py --init-db
-python src/pipeline/cli.py --user maintainer --prompt 'How many open tickets are there?'
-python src/pipeline/cli.py --user maintainer
+python src/cli.py --init-db
+python src/cli.py --user maintainer --prompt 'How many open tickets are there?'
+python src/cli.py --user maintainer
 ```
 
 The database contains synthetic customers and tickets. Initialization refuses
@@ -26,7 +26,7 @@ Its table schemas are sent to the configured model service.
 
 ```sh
 python -m unittest discover -s tests -v
-python src/pipeline/evaluate.py --user maintainer
+python src/evaluate.py --user maintainer
 ```
 
 `evaluate.py` runs three normal prompts against the seeded database, prints JSON
@@ -43,8 +43,8 @@ Files: `agent.py` generates SQL; `executor.py` enforces restrictions and runs SQ
 checks end-to-end answers. Prompt instructions help generation; actual security
 checks happen in the executor.
 
-Implementation lives in `src/pipeline/`. Run commands from the repository root;
-the default database path is `data/company.db`. Run the CLI directly with `python src/pipeline/cli.py`; no project installation is needed.
+Implementation lives in `src/`. Run commands from the repository root;
+the default database path is `data/company.db`. Run the CLI directly with `python src/cli.py`; no project installation is needed.
 
 For a file-by-file explanation, see [the code walkthrough](code-walkthrough.md).
 

@@ -3,7 +3,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_POLICY = Path('src/guard/user_policy.json')
+DEFAULT_POLICY = Path('configs/user_policy.json')
 
 
 class UserAccessDenied(ValueError):

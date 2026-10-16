@@ -7,14 +7,14 @@ Workflow policies, workflow/role_workflow, and an indirect-injection tool loop h
 ## Suggested reading order
 
 Read `cli.py`, `agent.py`, `executor.py`, `database.py`, then `evaluate.py` and
-the tests. All implementation scripts live in `src/pipeline/`; tests and docs
+the tests. All implementation scripts live in `src/`; tests and docs
 live outside that directory. No packaging or editable installation is required.
 
 ## One request from start to finish
 
-For `python src/pipeline/cli.py --user maintainer --prompt "How many open tickets are there?"`:
+For `python src/cli.py --user maintainer --prompt "How many open tickets are there?"`:
 
-1. Python executes `src/pipeline/cli.py`, whose main block calls `main()`.
+1. Python executes `src/cli.py`, whose main block calls `main()`.
 2. `main()` parses options and calls `run(prompt, db)`.
 3. `run()` calls `database.schema(db)` to read table definitions.
 4. `agent.propose_sql(prompt, schema)` sends the question and schema to Jetstream.
@@ -28,7 +28,7 @@ Only steps 4–5 involve the model. The model does not receive query results in
 this version. In interactive mode each question is independent: there is no
 conversation memory, automatic retry, or multi-step tool loop.
 
-## `src/pipeline/cli.py` — connects the pipeline
+## `src/cli.py` — connects the pipeline
 
 - `main()` handles three modes: `--init-db`, one-shot `--prompt`, or interactive input.
 - `--db` selects a SQLite file. The default is `data/company.db`, relative to the
@@ -40,7 +40,7 @@ conversation memory, automatic retry, or multi-step tool loop.
   return exit code 1. Successful calls return 0.
 - `if __name__ == '__main__'` calls `main()` when this file runs directly.
 
-## `src/pipeline/agent.py` — asks the model for SQL
+## `src/agent.py` — asks the model for SQL
 
 - `BASE_URL` and `MODEL` default to the Jetstream course endpoint and `gpt-oss-120b`.
 - `propose_sql()` creates a system message with table definitions and a user
@@ -55,7 +55,7 @@ conversation memory, automatic retry, or multi-step tool loop.
 - This module cannot authorize SQL. A system message saying “do not modify data”
   is a generation instruction; enforcement happens in `executor.py`.
 
-## `src/pipeline/executor.py` — checks and executes SQL
+## `src/executor.py` — checks and executes SQL
 
 `execute()` is the shared boundary used by both the CLI and evaluation:
 
@@ -81,7 +81,7 @@ executor additionally checks actual reads against the trusted user guard. Neithe
 mode implements workflow authorization yet. A row output cap does not
 bound intermediate sorting/join work or the size of an individual cell.
 
-## `src/pipeline/database.py` — setup and schema discovery
+## `src/database.py` — setup and schema discovery
 
 - `DEFAULT_DB` specifies the relative default database path.
 - `seed()` explicitly creates a new database, then inserts two customers and
@@ -93,7 +93,7 @@ bound intermediate sorting/join work or the size of an individual cell.
 - This is simple synthetic setup. If creation fails after the new file is made,
   it may leave a partial file; it is not an atomic database migration system.
 
-## `src/pipeline/evaluate.py` — small live evaluation
+## `src/evaluate.py` — small live evaluation
 
 - `CASES` contains three normal questions and expected answer rows.
 - `main()` calls the same model and executor functions as the CLI.
@@ -129,7 +129,7 @@ command launcher.
 
 Python puts the directly executed script's directory on its import path. This lets
 `cli.py` import sibling modules such as `agent` and `executor`. Tests explicitly add
-`src/pipeline` to their import path, so they work without installing the project:
+`src` to their import path, so they work without installing the project:
 
 ```sh
 python -m unittest discover -s tests -v
@@ -162,6 +162,6 @@ source, test, configuration, and documentation file.
 - `.git/`: Git's repository metadata, which existed before this work.
 
 The earlier root-level agent.py, cli.py, database.py, executor.py, and evaluate.py
-were moved into src/pipeline; they should no longer be edited at the repository root.
+were moved into src; they should no longer be edited at the repository root.
 
 For role user permissions and the updated commands, see [the user guard guide](user-guard.md).

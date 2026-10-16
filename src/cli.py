@@ -97,6 +97,6 @@ def main():
         return 1
 
 
-# Run directly from the repo root: python src/pipeline/cli.py
+# Run directly from the repo root: python src/cli.py
 if __name__ == '__main__':
     raise SystemExit(main())

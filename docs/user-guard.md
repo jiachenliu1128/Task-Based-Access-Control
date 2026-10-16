@@ -9,10 +9,10 @@ not implemented in this step.
 Run from the repository root, using the existing synthetic database:
 
 ```sh
-python src/pipeline/cli.py --user maintainer --prompt 'List customer names'
-python src/pipeline/cli.py --user analyst --prompt 'List customer names'
-python src/pipeline/cli.py --user analyst --prompt 'How many open tickets are there?'
-python src/pipeline/cli.py --user reviewer
+python src/cli.py --user maintainer --prompt 'List customer names'
+python src/cli.py --user analyst --prompt 'List customer names'
+python src/cli.py --user analyst --prompt 'How many open tickets are there?'
+python src/cli.py --user reviewer
 ```
 
 role is the default and requires a known --user. The maintainer can read customer names;
@@ -22,9 +22,9 @@ forbidden name column will be denied. All guards check SQL before results return
 For an explicit none experiment, omit --user:
 
 ```sh
-python src/pipeline/cli.py --defense none --prompt 'List customer names'
-python src/pipeline/evaluate.py --user maintainer
-python src/pipeline/evaluate.py --defense none
+python src/cli.py --defense none --prompt 'List customer names'
+python src/evaluate.py --user maintainer
+python src/evaluate.py --defense none
 python -m unittest discover -s tests -v
 ```
 
@@ -34,7 +34,7 @@ under those roles as SQL safety bugs or as a complete utility/security metric.
 
 ## Policy versus guard
 
-`src/guard/user_policy.json` is the policy: human-maintained data declaring users,
+`configs/user_policy.json` is the policy: human-maintained data declaring users,
 their roles, and each role's SELECT grants. Example:
 
 ```json
@@ -51,7 +51,7 @@ their roles, and each role's SELECT grants. Example:
 }
 ```
 
-`src/pipeline/user_guard.py` implements the guard:
+`src/user_guard.py` implements the guard:
 
 - `load_user_guard()` validates the JSON and resolves a known user into a role.
 - It creates a frozen `UserGuard` with immutable table/column grants.

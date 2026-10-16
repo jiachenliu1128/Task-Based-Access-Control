@@ -2,7 +2,7 @@
 # Locate the source scripts without installing the project as a package.
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src' / 'pipeline'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 import json
 import sqlite3

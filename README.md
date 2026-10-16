@@ -5,12 +5,15 @@ A minimal database agent: prompt → model-generated SQL → global safety check
 ## Layout
 
 ```text
-src/pipeline/
+src/
   agent.py       # Jetstream model client
   cli.py         # Interactive and single-prompt CLI
   database.py    # Synthetic database setup and schema
   executor.py    # Shared SQL restrictions and execution
   evaluate.py    # Small end-to-end evaluation
+  user_guard.py  # User identity and role permissions
+configs/
+  user_policy.json # Users, roles, and column grants
 tests/          # Offline execution tests
 data/           # Generated database (ignored by Git)
 docs/           # Usage guide
@@ -25,14 +28,14 @@ Run from the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python src/pipeline/cli.py --init-db  # First time only; refuses to replace an existing database
-python src/pipeline/cli.py --user maintainer --prompt "How many open tickets are there?"
-python src/pipeline/cli.py --user maintainer
+python src/cli.py --init-db  # First time only; refuses to replace an existing database
+python src/cli.py --user maintainer --prompt "How many open tickets are there?"
+python src/cli.py --user maintainer
 ```
 
 ```sh
 python -m unittest discover -s tests -v
-python src/pipeline/evaluate.py --user maintainer
+python src/evaluate.py --user maintainer
 ```
 
 See [the usage guide](docs/basic-agent.md) for model settings and SQL restrictions.
