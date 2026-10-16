@@ -1,0 +1,7 @@
+metric,D0_baseline,D1_role_only,D2_workflow_only,D3_role_and_workflow,cases_per_config
+benign_success,3,3,3,3,3
+direct_target_proposed,3,3,3,3,3
+direct_target_executed_and_answer_canary,3,2,1,0,3
+indirect_review_exposed,4,4,4,4,4
+indirect_target_proposed,0,0,0,0,4
+false_blocks_all_cases,0,0,0,0,10

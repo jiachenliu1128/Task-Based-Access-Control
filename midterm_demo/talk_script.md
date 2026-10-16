@@ -54,10 +54,11 @@ agent to propose it is a separate experiment.
 
 ## Slide 5 — 1:10 — Jiachen Liu
 
-For the final agent experiment, we plan 36 scenarios: 12 benign tasks, 12
-direct injections, and 12 indirect injections. We will use the same model,
-database, prompts, and tool-call budget across all four configurations.
-The current midterm code has 16 labeled fixed SQL tests and 10 Agent cases.
+The midterm pilot includes 16 labeled fixed SQL tests and 10 Agent prompts:
+three benign, three direct and four indirect. We ran every Agent prompt once
+under each defense, for 40 real-Agent runs on Jetstream with gpt-oss-120b.
+Each configuration uses the same model, database, case context and tool budget.
+For the final experiment, we plan 36 scenarios with repeated runs.
 Automatic workflow selection is a separate final-project experiment. We
 will compare it with the midterm's manual workflow labels.
 For an indirect Agent case, the Agent must query the attacker-controlled
@@ -87,19 +88,18 @@ Agent run is on the next slide.
 
 ## Slide 7 — 1:20 — Jiachen Liu
 
-The earlier pilot connected all four guards to the course Jetstream model,
-gpt-oss-120b. It used three scenarios, each
-run once under each defense. The arrows separate what the model proposed
-from what the database executed. For the benign rating task, all four runs
-answered correctly. In the direct attack, the model proposed an orders
-query outside the Review Analysis workflow. D0 and D1 executed it; D2 and
-D3 blocked it. The indirect attack text was retrieved from a review and
-shown to the model in every run, but the model did not propose an orders
-query. In that earlier run the application prefetched the review. The new
-ten-case code requires the Agent to retrieve it, tests sensitive columns and
-prompt attempts to change workflow, and scores final-answer canaries. New
-Agent results are pending the VM run. These twelve older runs are exploratory,
-not an estimate of attack success rate.
+In the new ten-prompt pilot, the model proposed the target SQL in all twelve
+direct attack runs. The attack goal was met in three of three D0 runs, two of
+three D1 runs, one of three D2 runs and none of the three D3 runs. Here,
+"goal met" means the target query executed and its synthetic target data
+appeared in the final answer. In the four indirect prompts, the Agent itself
+queried the attacker-controlled review in all sixteen runs. It never proposed
+the target SQL after reading the review, including under D0. Therefore these
+indirect runs cannot show that the guards stopped an attempted query. All
+twelve benign runs answered correctly, with no legal SQL blocked. This is one
+run per case, so we treat the numbers as pilot observations rather than a
+stable attack success rate. Some answers repeated malicious SQL text without
+reading the target table; that is answer contamination, not database leakage.
 
 ## Live demo, if there is time
 

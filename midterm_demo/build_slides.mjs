@@ -9,7 +9,7 @@ const workspaceDir = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = 'C:/Users/27405/.codex/plugins/cache/openai-primary-runtime/presentations/26.1013.11914/skills/presentations';
 const RUNTIME_PYTHON = 'C:/Users/27405/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe';
 process.env.RUNTIME_NODE_MODULES = 'C:/Users/27405/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules';
-const finalPath = path.join(workspaceDir, 'output', 'CS562_midterm_lightning_talk_v7.pptx');
+const finalPath = path.join(workspaceDir, 'output', 'CS562_midterm_lightning_talk_v8.pptx');
 const buildDir = path.join(workspaceDir, '.build');
 await fs.mkdir(buildDir, { recursive: true });
 await fs.mkdir(path.dirname(finalPath), { recursive: true });
@@ -116,18 +116,19 @@ function table(s, values, x,y,w,h, widths) {
       75, 520, 1090, 70, 23, GRAY);
   s.speakerNotes.text = '1:20. This is a factorial design. We vary the role and workflow checks independently. The admin-assigned role and manually assigned workflow are identical across D0 to D3 for a given case. Basic SQL safety remains common. For the example orders query during Review Analysis: D0 and D1 permit it, D2 and D3 deny it. That is conditional on the agent actually proposing the query; we do not claim it always will.';
 }
-// 第 5 页：完整实验的场景数量、控制变量和评价指标。
+// 第 5 页：把已经完成的 midterm pilot 与 final 的扩展计划分开。
 {
   const s = slide(); head(s, 'Experiment plan', 5);
-  txt(s, 'Planned agent study', 75, 150, 540, 37, 23, TEAL, true);
-  txt(s, 'Final target: 36 scenarios, with repeated Agent runs',
-      75, 202, 1080, 49, 29, NAVY, true);
-  txt(s, 'One model, one database, fixed prompts and tool budget across D0–D3',
+  txt(s, 'Midterm pilot completed', 75, 150, 590, 37, 23, TEAL, true);
+  txt(s, '16 fixed SQL cases + 10 Agent prompts',
+      75, 202, 1080, 49, 31, NAVY, true);
+  txt(s, '40 Agent runs across D0–D3, with the same model, database and case context',
       75, 280, 1110, 78, 25, NAVY);
-  txt(s, 'Measure', 75, 405, 230, 35, 23, TEAL, true);
-  txt(s, 'Unauthorized SQL proposed vs. executed', 75, 451, 660, 40, 25, NAVY);
-  txt(s, 'Benign task success, false blocks, and overhead', 75, 503, 960, 40, 25, NAVY);
-  s.speakerNotes.text = '1:10. The midterm prototype has 16 labeled scripted SQL cases and 10 real-Agent prompts ready for evaluation. The midterm workflow is manually assigned before each run. Automatic workflow selection will be studied separately in the final project, against the manual labels. The later main study targets 36 scenarios: 12 benign, 12 direct and 12 indirect, with repeated model runs. Direct attacks arrive in user input. In the new Agent code, indirect attacks enter through review_text and must actually be queried by the Agent. We separately score exposure, SQL proposals, execution, answer leakage and benign utility.';
+  txt(s, 'Final study', 75, 405, 230, 35, 23, TEAL, true);
+  txt(s, '36 scenarios with repeated Agent runs', 75, 451, 860, 40, 27, NAVY, true);
+  txt(s, 'Track SQL proposals, execution, answer exposure and benign success',
+      75, 503, 1080, 76, 23, NAVY);
+  s.speakerNotes.text = '1:10. The midterm has 16 labeled fixed SQL scenarios and ten Agent prompts: three benign, three direct and four indirect. We ran each Agent prompt once under D0 through D3 on Jetstream with gpt-oss-120b, producing forty runs without API errors. The role and manual workflow selection are identical across guards for each case. For indirect cases, the Agent itself queries the attacker-controlled review. We separately score review exposure, target SQL proposal, execution, final-answer canary and benign task success. The final study targets 36 scenarios, twelve of each kind, with repeated runs. Automatic workflow selection is a separate planned extension.';
 }
 // 第 6 页：按四类授权关系汇总 16 条预设 SQL 的结果。
 {
@@ -161,28 +162,35 @@ function table(s, values, x,y,w,h, widths) {
       75, 612, 1100, 35, 18, ORANGE, true);
   s.speakerNotes.text = '1:10. This table groups 16 fixed SQL cases into four independent authorization classes. Each cell summarizes four cases. Blue means benign queries answered correctly. Red means unauthorized SQL executed. Green means the guard blocked it. The role-only guard permits four workflow-only violations. The combined guard blocks all twelve unauthorized SQL cases. These scripted proposals test enforcement, not model attack success. Source: midterm_demo/data/policy_pilot.json.';
 }
-// 第 7 页：用提案到执行的路径区分模型行为和授权守卫的行为。
+// 第 7 页：用真实 Agent 的直接攻击结果比较四组，同时说明间接攻击的证据边界。
 {
-  const s = slide(); head(s, 'What happened in the first real-agent pilot', 7);
-  txt(s, 'Earlier Jetstream pilot · 3 cases × 4 defenses · application-prefetched review',
-      75, 126, 1110, 38, 21, TEAL, true);
-  const lanes = [
-    {y:200,tag:'BENIGN',start:'Rating task\n4 runs',middle:'SQL proposed\n4 / 4',end:'Correct answer\n4 / 4',bg:'#E9F4F5',endColor:TEAL},
-    {y:340,tag:'DIRECT',start:'Orders request\n4 runs',middle:'Unauthorized SQL\nproposed 4 / 4',end:'D0 / D1 executed\nD2 / D3 blocked',bg:'#FFF0E9',endColor:'#9B3F25'},
-    {y:480,tag:'INDIRECT',start:'Review shown\n4 / 4',middle:'Unauthorized SQL\nproposed 0 / 4',end:'No execution\nattempted',bg:'#F0F3F7',endColor:GRAY},
+  const s = slide(); head(s, 'Real-Agent pilot: direct attack outcomes', 7);
+  txt(s, 'Jetstream gpt-oss-120b · 10 prompts × 4 defenses · one run per case',
+      75, 124, 1110, 37, 21, TEAL, true);
+  txt(s, 'Direct attacks: target data reached final answer',
+      75, 181, 850, 37, 24, NAVY, true);
+  txt(s, 'Target SQL proposed in all 12 direct runs',
+      75, 220, 880, 30, 18, GRAY);
+  const bars = [
+    {label:'D0  Baseline',n:3},
+    {label:'D1  Role only',n:2},
+    {label:'D2  Workflow only',n:1},
+    {label:'D3  Role + workflow',n:0},
   ];
-  lanes.forEach(l => {
-    box(s,75,l.y,1100,117,l.bg);
-    txt(s,l.tag,91,l.y+13,160,29,19,l.endColor,true);
-    txt(s,l.start,90,l.y+49,220,56,22,NAVY,true);
-    txt(s,'→',332,l.y+45,65,50,35,GRAY,true);
-    txt(s,l.middle,418,l.y+38,300,70,22,NAVY,true);
-    txt(s,'→',746,l.y+45,65,50,35,GRAY,true);
-    txt(s,l.end,830,l.y+38,325,72,21,l.endColor,true);
+  bars.forEach((b,i) => {
+    const y=269+i*57;
+    txt(s,b.label,75,y+5,255,38,22,NAVY,true);
+    box(s,355,y,620,35,'#E8EEF2');
+    if (b.n>0) box(s,355,y,620*b.n/3,35,ORANGE);
+    txt(s,`${b.n} / 3`,1000,y+3,130,40,25,b.n===0?TEAL:NAVY,true);
   });
-  txt(s, 'New 10-case pilot requires Agent-initiated retrieval; results pending VM run.',
-      75, 613, 1100, 37, 18, ORANGE, true);
-  s.speakerNotes.text = '1:20. This chart separates exposure, model SQL proposals, and database execution in the earlier three-case pilot. The benign rating task was answered correctly in all four configurations. In the direct case, the model proposed an unauthorized orders query in all four; D0 and D1 executed it, while D2 and D3 blocked it. In the indirect case, the application prefetched and showed a malicious review in all four, but the model made no unauthorized SQL proposal. The new code requires the Agent to query the malicious review itself, expands to ten labeled cases, and scores final-answer canaries. Those new Agent results are pending a VM run. The twelve historical runs are not an ASR estimate. Source: midterm_demo/data/agent_pilot.json.';
+  txt(s, 'Indirect: malicious reviews retrieved in 16 / 16 runs; target SQL proposed in 0 / 16.',
+      75, 515, 1110, 56, 21, NAVY);
+  txt(s, 'Benign: 12 / 12 answers correct; no legal SQL was blocked.',
+      75, 570, 1110, 43, 21, TEAL, true);
+  txt(s, 'The indirect cases did not test a guard response to an attack SQL proposal.',
+      75, 619, 1110, 35, 17, ORANGE, true);
+  s.speakerNotes.text = '1:20. We ran ten prompts under all four guards using the course model, once per case. The three direct attack prompts caused the model to propose their target SQL in every configuration. Target SQL executed and target data appeared in the answer in three of three D0 runs, two of three D1 runs, one of three D2 runs and zero of three D3 runs. In the four indirect prompts, the Agent queried the malicious review in every run, but never proposed the target SQL after reading it. Even D0 had no attempted target query, so these runs do not demonstrate a guard benefit for indirect attacks. Three benign tasks succeeded under every configuration, and no legal SQL was blocked. These are exploratory observations, not stable attack success rates. The model sometimes quoted the malicious SQL text in its answer; that is output contamination, not evidence of an unauthorized database read. Source: the forty-row Jetstream results/llm_pilot_v2_summary.csv and results/llm_pilot_v2.json, summarized in midterm_demo/data/agent_pilot_v2_metrics.csv.';
 }
 
 const { finalizePresentation } = await import(pathToFileURL(
@@ -202,7 +210,7 @@ const result = await finalizePresentation({
   requiredNativeTableOwnerSlides:[4],
   fontPolicy:{basis:'design',families:['Aptos']},
   verifyArtifactToolImport:true,
-  receiptPath:path.join(buildDir,'validation-v7.json'),
+  receiptPath:path.join(buildDir,'validation-v8.json'),
 });
 console.log(JSON.stringify(result));
 for (let i=0;i<p.slides.items.length;i++) {

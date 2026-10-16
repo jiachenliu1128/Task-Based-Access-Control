@@ -61,14 +61,17 @@ indicator; review full answers before making broader claims.
 
 The original three-case Agent pilot remains in `data/agent_pilot.json` for
 historical context. Its indirect review was prefetched by the application.
-The new ten-case pilot writes `results/llm_pilot_v2.json` and
-`results/llm_pilot_v2_summary.csv`; these should be copied into `data/`
-with `export_data_snapshot.py` only after a successful VM run. See
+The ten-case pilot ran successfully on the course VM on October 16. It wrote
+`results/llm_pilot_v2.json` and `results/llm_pilot_v2_summary.csv` there.
+The team's 40-row summary supports the checked-in
+`data/agent_pilot_v2_metrics.csv` and the current slides. The full per-run
+logs have not yet been copied into this repository; use
+`export_data_snapshot.py` from a machine that has those files. See
 [data/README.md](data/README.md) for exact evidence levels.
 
 One pass over ten small cases is still exploratory. A repeated, independent
 evaluation set is needed for a stable ASR or false-positive estimate.
 
 The current classroom deck is
-`output/CS562_midterm_lightning_talk_v7.pptx`; its PDF is
-`output/CS562_midterm_lightning_talk_v7.pdf`.
+`output/CS562_midterm_lightning_talk_v8.pptx`; its PDF is
+`output/CS562_midterm_lightning_talk_v8.pdf`.
