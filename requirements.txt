@@ -1,0 +1,4 @@
+# Compatibility with pip install -r requirements.txt.
+# -e means editable: install this project while keeping imports linked to src/.
+# The dot means the current repository; dependencies live in pyproject.toml.
+-e .

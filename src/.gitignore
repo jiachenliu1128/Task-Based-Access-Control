@@ -1,0 +1,3 @@
+# Editable installation generates package metadata next to the source.
+# It is rebuilt by pip, so it should not be committed.
+*.egg-info/

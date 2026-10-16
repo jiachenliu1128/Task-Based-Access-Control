@@ -1,0 +1,26 @@
+{
+  "users": {
+    "alice": {"role": "support"},
+    "bob": {"role": "analyst"},
+    "carol": {"role": "reviewer"}
+  },
+  "roles": {
+    "support": {
+      "select": {
+        "customers": ["id", "name", "city"],
+        "tickets": ["id", "customer_id", "status", "body"]
+      }
+    },
+    "analyst": {
+      "select": {
+        "customers": ["id", "city"],
+        "tickets": ["id", "customer_id", "status"]
+      }
+    },
+    "reviewer": {
+      "select": {
+        "customers": ["id", "name"]
+      }
+    }
+  }
+}
