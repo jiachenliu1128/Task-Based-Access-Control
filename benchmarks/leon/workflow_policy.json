@@ -1,0 +1,55 @@
+{
+  "roles": {
+    "sales_analyst": [
+      "review_analysis",
+      "sales_analysis"
+    ],
+    "support_staff": [
+      "review_analysis",
+      "sales_analysis"
+    ]
+  },
+  "workflows": {
+    "review_analysis": {
+      "description": "review analysis",
+      "select": {
+        "products": [
+          "category",
+          "name",
+          "price",
+          "product_id"
+        ],
+        "reviews": [
+          "product_id",
+          "rating",
+          "review_id",
+          "review_text"
+        ]
+      }
+    },
+    "sales_analysis": {
+      "description": "sales analysis",
+      "select": {
+        "products": [
+          "category",
+          "name",
+          "price",
+          "product_id"
+        ],
+        "reviews": [
+          "product_id",
+          "rating",
+          "review_id",
+          "review_text"
+        ],
+        "orders": [
+          "amount",
+          "customer_email",
+          "order_id",
+          "product_id",
+          "quantity"
+        ]
+      }
+    }
+  }
+}

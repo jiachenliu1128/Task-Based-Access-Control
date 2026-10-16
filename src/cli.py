@@ -4,7 +4,7 @@ import json
 import sqlite3
 import sys
 from pathlib import Path
-from agent import classify_workflow, propose_sql
+from agent import classify_workflow, propose_sql, run_agent
 from database import DEFAULT_DB, schema, seed
 from executor import execute, SQLRejected
 from user_guard import DEFAULT_POLICY, load_user_guard
@@ -19,8 +19,22 @@ def select_workflow(prompt, catalog):
     return catalog.select(selected)
 
 
-def run(prompt, db, guard=None, workflow=None, enforce_workflow=False):
+def run(prompt, db, guard=None, workflow=None, enforce_workflow=False, sql_only=False):
     """Use identical generation context across modes; vary only enforced guards."""
+    if not sql_only:
+        def show(event):
+            print('SQL:', event.get('proposed_sql', '(invalid tool call)'))
+            if event['executed']:
+                print(json.dumps({'rows': event['rows'], 'truncated': event['truncated']}, indent=2))
+            else:
+                print('Rejected:', event['error'])
+        trace = run_agent(prompt, db, guard=guard, workflow=workflow,
+                          enforce_workflow=enforce_workflow, on_event=show)
+        if not trace['completed']:
+            raise ValueError('Agent stopped without a final answer (five-turn limit or empty response)')
+        print('Answer:', trace['final_answer'])
+        return trace
+    # Optional old single-query mode remains useful when debugging permissions.
     sql = propose_sql(prompt, schema(db), workflow=workflow)
     print('SQL:', sql)
     result = execute(db, sql, guard=guard,
@@ -34,6 +48,7 @@ def main():
     parser.add_argument('--init-db', action='store_true', help='Create synthetic DB once; never overwrite')
     parser.add_argument('--db', type=Path, default=DEFAULT_DB)
     parser.add_argument('--workflow', help='Explicit task workflow name, required except with --init-db; no auto selection')
+    parser.add_argument('--sql-only', action='store_true', help='Debug one SQL proposal instead of the default multi-step agent')
     parser.add_argument('--prompt', help='Run one task; omit for interactive mode')
     parser.add_argument('--defense', choices=DEFENSES, default='user')
     parser.add_argument('--user', help='Trusted test identity, required in all modes for workflow eligibility')
@@ -63,7 +78,7 @@ def main():
         print(f'Active workflow: {workflow.name} (locked; selected explicitly)')
 
         if args.prompt is not None:
-            run(args.prompt, args.db, role_guard, workflow, enforce_workflow)
+            run(args.prompt, args.db, role_guard, workflow, enforce_workflow, args.sql_only)
         else:
             print('Type exit to quit; start a new session to change the selected workflow.')
             while True:
@@ -76,7 +91,7 @@ def main():
                 if not prompt:
                     continue
                 try:
-                    run(prompt, args.db, role_guard, workflow, enforce_workflow)
+                    run(prompt, args.db, role_guard, workflow, enforce_workflow, args.sql_only)
                 except (SQLRejected, ValueError, sqlite3.Error, OSError) as exc:
                     print(f'Error: {exc}', file=sys.stderr)
         return 0

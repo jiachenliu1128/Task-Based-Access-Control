@@ -170,3 +170,6 @@ For role user permissions and the updated commands, see [the user guard guide](u
 For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).
 
 For the dedicated combination guard and policy intersection example, see [UserWorkflowGuard](user-workflow-guard.md).
+
+The default agent is now multi-step. The earlier single-proposal flow described
+here remains available with --sql-only; see [the current multi-step flow](multi-step-agent.md).

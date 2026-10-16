@@ -57,3 +57,5 @@ python src/cli.py --workflow ticket_triage --user maintainer --defense user_work
 All four defense modes require `--user` and `--workflow`. See [the workflow guide](docs/workflow-guard.md).
 
 Combined permissions are derived from both existing policies. See [the intersection guide](docs/user-workflow-guard.md) for the analyst + ticket_triage example and its permission matrix.
+
+The CLI now supports repeated SQL tool calls and a final answer. See [multi-step agent and Leon reproduction](docs/multi-step-agent.md).

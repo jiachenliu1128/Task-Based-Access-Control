@@ -14,7 +14,7 @@ class SQLRejected(ValueError):
 
 
 def execute(path, sql, row_limit=100, *, guard: UserGuard | UserWorkflowGuard | None = None,
-            workflow_guard: WorkflowGuard | None = None):
+            workflow_guard: WorkflowGuard | None = None, read_log=None):
     """Validate one SQL proposal and return columns, bounded rows, and truncation status.
 
     Both guards omitted gives the none baseline. Each supplied guard must allow
@@ -61,6 +61,10 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | UserWorkflowGuard | 
             # filters, nested queries, and view expansion. Never use SQLITE_IGNORE:
             # replacing forbidden data with NULL would silently change answers.
             if action == sqlite3.SQLITE_READ:
+                # Optional diagnostics: record actual reads, including the read
+                # that is denied. This never grants any permission.
+                if read_log is not None:
+                    read_log.add(f"{first.lower()}.{(second or '*').lower()}")
                 for active_guard, error_type in [(guard, user_error),
                                                  (workflow_guard, WorkflowAccessDenied)]:
                     if active_guard is not None:

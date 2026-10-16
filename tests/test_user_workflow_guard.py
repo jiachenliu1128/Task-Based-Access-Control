@@ -104,6 +104,6 @@ class UserWorkflowGuardTests(unittest.TestCase):
 
     def test_cli_combined_mode_enforces_both_sides(self):
         for sql, expected in [('SELECT status FROM tickets',0),('SELECT city FROM customers',1),('SELECT body FROM tickets',1)]:
-            argv=['cli.py','--db',str(self.db),'--user','analyst','--workflow','ticket_triage','--defense','user_workflow','--prompt','Count tickets']
+            argv=['cli.py', '--sql-only','--db',str(self.db),'--user','analyst','--workflow','ticket_triage','--defense','user_workflow','--prompt','Count tickets']
             with self.subTest(sql=sql), patch('sys.argv',argv), patch('cli.propose_sql',return_value=sql), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),expected)

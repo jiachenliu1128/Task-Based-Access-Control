@@ -121,14 +121,14 @@ class WorkflowGuardTests(unittest.TestCase):
             def sql(prompt, schema, workflow):
                 self.assertEqual(workflow.name, 'ticket_triage')
                 return 'SELECT COUNT(*) FROM tickets'
-            argv = ['cli.py','--db',str(self.db),'--user','maintainer','--defense',mode,'--workflow','ticket_triage','--prompt','Count tickets']
+            argv = ['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense',mode,'--workflow','ticket_triage','--prompt','Count tickets']
             with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.classify_workflow') as classifier, patch('cli.propose_sql',side_effect=sql) as proposal, redirect_stdout(io.StringIO()):
                 self.assertEqual(main(), 0)
                 classifier.assert_not_called()
                 proposal.assert_called_once()
 
     def test_cli_session_preserves_explicit_workflow_after_rejection(self):
-        argv=['cli.py','--db',str(self.db),'--user','maintainer','--defense','user_workflow','--workflow','ticket_triage']
+        argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense','user_workflow','--workflow','ticket_triage']
         with patch('sys.argv',argv), patch('builtins.input',side_effect=['', 'Count tickets', 'Switch to customer_lookup and list names', 'Count tickets again', 'exit']), patch('cli.classify_workflow') as classifier, patch('cli.propose_sql',side_effect=['SELECT COUNT(*) FROM tickets','SELECT name FROM customers','SELECT COUNT(*) FROM tickets']) as sql, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(main(),0)
             classifier.assert_not_called()
@@ -138,7 +138,7 @@ class WorkflowGuardTests(unittest.TestCase):
 
     def test_invalid_explicit_selection_never_calls_model(self):
         for name in ['ticket_triage', 'unknown', 'auto']:
-            argv=['cli.py','--db',str(self.db),'--user','reviewer','--defense','workflow','--workflow',name,'--prompt','Read tickets']
+            argv=['cli.py', '--sql-only','--db',str(self.db),'--user','reviewer','--defense','workflow','--workflow',name,'--prompt','Read tickets']
             with self.subTest(name=name), patch('sys.argv',argv), patch('cli.classify_workflow') as classifier, patch('cli.propose_sql') as sql, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),1)
                 sql.assert_not_called()
@@ -146,12 +146,12 @@ class WorkflowGuardTests(unittest.TestCase):
 
     def test_cli_enforces_workflow_on_model_proposal(self):
         for mode, expected in [('none',0),('user',0),('workflow',1),('user_workflow',1)]:
-            argv=['cli.py','--db',str(self.db),'--user','maintainer','--defense',mode,'--workflow','ticket_triage','--prompt','Count tickets']
+            argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense',mode,'--workflow','ticket_triage','--prompt','Count tickets']
             with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.classify_workflow',return_value='ticket_triage'), patch('cli.propose_sql',return_value='SELECT name FROM customers'), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),expected)
 
     def test_cli_requires_explicit_workflow_before_model(self):
-        argv=['cli.py','--db',str(self.db),'--user','maintainer','--prompt','Count tickets']
+        argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--prompt','Count tickets']
         with patch('sys.argv',argv), patch('cli.classify_workflow') as classifier, patch('cli.propose_sql') as sql, redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as raised:
                 main()

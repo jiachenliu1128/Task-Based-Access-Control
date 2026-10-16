@@ -58,10 +58,10 @@ Later prompts, SQL output, and database contents cannot update application state
 A rejected query does not reset the workflow. Exit and start another CLI session
 to select another task; there is no in-session workflow switch command.
 
-Interactive requests share only the selected workflow, not conversation/retrieval
-history. A future retrieval/tool loop must reuse the same locked guard for every
-query. The current pipeline prints query results without sending them back to the
-model, so it is not yet a complete indirect-injection benchmark.
+Interactive requests share the selected workflow. Within each request, the model
+now receives SQL tool results and can call tools again; every call uses the same
+locked guard. Conversation history is reset between separate interactive requests.
+See [the multi-step guide](multi-step-agent.md) for the live indirect pilot.
 
 ## Retained automatic-selection code
 

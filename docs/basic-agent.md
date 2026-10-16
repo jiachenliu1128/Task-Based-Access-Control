@@ -1,9 +1,9 @@
 # Step 1: basic database agent
 
-The user explicitly selects an authorized workflow with `--workflow`.
-One model call generates SQL; a shared executor enforces global restrictions plus
-the enabled role/workflow guards. The CLI shows SQL and raw results, without
-a model call to summarize those results. All interactive questions reuse the locked workflow and make only a SQL-generation call.
+The user explicitly selects an authorized workflow with --workflow. The default
+agent now reads tool results and may query again before answering; every query
+passes through the same enabled guards. Use --sql-only for the earlier one-query
+debugging flow. See [the multi-step guide](multi-step-agent.md).
 
 Uses the same Jetstream-hosted gpt-oss-120b endpoint as lab01–lab05.
 No OpenAI account or OpenAI API key is used. Optional environment overrides:
