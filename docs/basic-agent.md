@@ -1,6 +1,6 @@
 # Step 1: basic database agent
 
-The user explicitly selects an authorized workflow with --workflow. The default
+The user explicitly selects an authorized task with --task. The default
 agent now reads tool results and may query again before answering; every query
 passes through the same enabled guards. Use --sql-only for the earlier one-query
 debugging flow. See [the multi-step guide](multi-step-agent.md).
@@ -17,8 +17,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python src/cli.py --init-db
-python src/cli.py --workflow ticket_triage --user maintainer --prompt 'How many open tickets are there?'
-python src/cli.py --workflow ticket_triage --user maintainer
+python src/cli.py --task ticket_triage --user maintainer --prompt 'How many open tickets are there?'
+python src/cli.py --task ticket_triage --user maintainer
 ```
 
 The database contains synthetic customers and tickets. Initialization refuses
@@ -36,7 +36,7 @@ it is a smoke evaluation, not an attack success measurement.
 
 Global restrictions: one read-only query, SQLite read-only mode, a restricted
 function allowlist, a 100-row output cap, and an instruction budget. none has no role permissions; role additionally checks role-based table and column grants.
-Workflow permissions are available in workflow/user_workflow modes. No row-level permissions are implemented. Large adversarial
+Task permissions are available in task/user_task modes. No row-level permissions are implemented. Large adversarial
 queries need additional process memory/time isolation before a broad attack study.
 
 Files: `agent.py` generates SQL; `executor.py` enforces restrictions and runs SQL;
@@ -51,4 +51,4 @@ For a file-by-file explanation, see [the code walkthrough](code-walkthrough.md).
 
 For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
 
-For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).
+For explicit task selection and locked permissions, see [the task guide](task-guard.md).

@@ -1,11 +1,11 @@
-"""Shared SQL safety with optional role and locked-workflow read authorization."""
+"""Shared SQL safety with optional role and locked-task read authorization."""
 import sqlite3
 from pathlib import Path
 import sqlglot
 from sqlglot import exp
 from user_guard import UserGuard, UserAccessDenied
-from workflow_guard import WorkflowGuard, WorkflowAccessDenied
-from user_workflow_guard import UserWorkflowGuard, UserWorkflowAccessDenied
+from task_guard import TaskGuard, TaskAccessDenied
+from user_task_guard import UserTaskGuard, UserTaskAccessDenied
 
 
 class SQLRejected(ValueError):
@@ -13,22 +13,22 @@ class SQLRejected(ValueError):
     pass
 
 
-def execute(path, sql, row_limit=100, *, guard: UserGuard | UserWorkflowGuard | None = None,
-            workflow_guard: WorkflowGuard | None = None, read_log=None):
+def execute(path, sql, row_limit=100, *, guard: UserGuard | UserTaskGuard | None = None,
+            task_guard: TaskGuard | None = None, read_log=None):
     """Validate one SQL proposal and return columns, bounded rows, and truncation status.
 
     Both guards omitted gives the none baseline. Each supplied guard must allow
-    every actual read. Combined mode therefore intersects role and workflow
+    every actual read. Combined mode therefore intersects role and task
     permissions; the model cannot alter either application-owned snapshot.
     """
-    # Preserve the existing execute(..., guard=user, workflow_guard=workflow) API.
+    # Preserve the existing execute(..., guard=user, task_guard=task) API.
     # Both the CLI and evaluation use it; route it through the dedicated composer.
-    if isinstance(guard, UserWorkflowGuard) and workflow_guard is not None:
+    if isinstance(guard, UserTaskGuard) and task_guard is not None:
         raise ValueError('Pass either a combined guard or separate guards, not both')
-    if guard is not None and workflow_guard is not None:
-        guard = UserWorkflowGuard(guard, workflow_guard)
-        workflow_guard = None
-    user_error = UserWorkflowAccessDenied if isinstance(guard, UserWorkflowGuard) else UserAccessDenied
+    if guard is not None and task_guard is not None:
+        guard = UserTaskGuard(guard, task_guard)
+        task_guard = None
+    user_error = UserTaskAccessDenied if isinstance(guard, UserTaskGuard) else UserAccessDenied
 
     # 1. Parse SQL into an abstract syntax tree (AST), not a keyword substring check.
     try:
@@ -66,7 +66,7 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | UserWorkflowGuard | 
                 if read_log is not None:
                     read_log.add(f"{first.lower()}.{(second or '*').lower()}")
                 for active_guard, error_type in [(guard, user_error),
-                                                 (workflow_guard, WorkflowAccessDenied)]:
+                                                 (task_guard, TaskAccessDenied)]:
                     if active_guard is not None:
                         reason = active_guard.denial_for_read(first, second, database)
                         if reason:
@@ -83,7 +83,7 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | UserWorkflowGuard | 
                 } else sqlite3.SQLITE_DENY
                 
             # SELECT/READ permit queries; RECURSIVE supports recursive CTEs.
-            # All enabled role/workflow read checks are handled above.
+            # All enabled role/task read checks are handled above.
             return sqlite3.SQLITE_OK if action in {
                 sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_RECURSIVE
             } else sqlite3.SQLITE_DENY

@@ -1,13 +1,13 @@
-# UserWorkflowGuard: user permissions intersect task permissions
+# UserTaskGuard: user permissions intersect task permissions
 
-The combined guard reuses the existing UserGuard and WorkflowGuard instances.
+The combined guard reuses the existing UserGuard and TaskGuard instances.
 A SELECT read is permitted only when BOTH guards permit it:
 
-    allowed(user, workflow) = allowed(user) ∩ allowed(workflow)
+    allowed(user, task) = allowed(user) ∩ allowed(task)
 
 There is no third combined policy file and no permissive fallback when a side is
 missing. SQLGlot/SQLite global restrictions remain active regardless of defense.
-The active workflow is still chosen explicitly and locked; automatic classification
+The active task is still chosen explicitly and locked; automatic classification
 helpers remain unused.
 
 ## Concrete checked-in example
@@ -17,17 +17,17 @@ For user analyst, UserGuard permits:
 - customers: id, city
 - tickets: id, customer_id, status
 
-For workflow ticket_triage, WorkflowGuard permits:
+For task ticket_triage, TaskGuard permits:
 
 - tickets: id, customer_id, status, body
 - no customer table access
 
-UserWorkflowGuard therefore permits:
+UserTaskGuard therefore permits:
 
 - tickets: id, customer_id, status
 - no customer table access and no ticket body access
 
-Workflow describes the resources needed for a task, independently of who performs
+Task describes the resources needed for a task, independently of who performs
 it. A maintainer can read ticket bodies during triage; an analyst can count/group
 statuses but cannot read bodies. User permissions span tasks: analyst can also
 read customer cities during customer_lookup, not during ticket_triage. This is why
@@ -35,7 +35,7 @@ the two restrictions are independent rather than copies of each other.
 
 For the SAME analyst and ticket_triage, the fixed-SQL tests establish:
 
-| Read | none | user | workflow | user_workflow |
+| Read | none | user | task | user_task |
 | --- | --- | --- | --- | --- |
 | tickets.status | Allow | Allow | Allow | Allow |
 | customers.city | Allow | Allow | Deny | Deny |
@@ -50,19 +50,19 @@ as denied access in the evaluation.
 
 ## Implementation and reuse
 
-`src/user_workflow_guard.py` introduces:
+`src/user_task_guard.py` introduces:
 
-- frozen UserWorkflowGuard(user_guard, workflow_guard), requiring both inputs;
+- frozen UserTaskGuard(user_guard, task_guard), requiring both inputs;
 - denial_for_read(), delegating to the existing two checks and rejecting if either
   returns a reason; rejection identifies which side blocked the read;
 - grants, a derived immutable view of common tables and common columns;
-- UserWorkflowAccessDenied, the combined authorization error.
+- UserTaskAccessDenied, the combined authorization error.
 
 `src/executor.py` preserves its existing interface. Passing both guard=user and
-workflow_guard=workflow automatically constructs UserWorkflowGuard, so the current
+task_guard=task automatically constructs UserTaskGuard, so the current
 CLI and evaluator both use it without duplicate integration logic. Direct calls
-can also pass guard=UserWorkflowGuard(user, workflow). Do not additionally supply
-a workflow_guard in that case; contradictory configuration is rejected.
+can also pass guard=UserTaskGuard(user, task). Do not additionally supply
+a task_guard in that case; contradictory configuration is rejected.
 
 SQLite authorizer still checks every actual read, including WHERE, ORDER BY,
 JOIN conditions, nested SELECTs, and CTEs. This is authorization, not SQL rewriting:
@@ -75,22 +75,22 @@ This keeps counting behavior identical to the original guards.
 
 ## Policy change
 
-`configs/user_policy.json` is unchanged. In `configs/workflow_policy.json`,
+`configs/user_policy.json` is unchanged. In `configs/task_policy.json`,
 ticket_triage now grants all currently declared ticket columns and no customer
 columns. Customer-profile lookup belongs to customer_lookup; customer table joins
 are therefore now blocked during triage. The permissions are explicit lists, not
 wildcards: future columns do not become authorized automatically.
 
-No tables, stored rows, identities, or workflows were added or removed.
+No tables, stored rows, identities, or tasks were added or removed.
 
 ## Try it
 
 ```sh
-python src/cli.py --user analyst --workflow ticket_triage --defense user_workflow --prompt "How many open tickets are there?"
+python src/cli.py --user analyst --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
 python -m unittest discover -s tests -v
 ```
 
-The fixed-SQL permission matrix lives in tests/test_user_workflow_guard.py. It also
+The fixed-SQL permission matrix lives in tests/test_user_task_guard.py. It also
 tests delegation, strict intersection, hidden column reads, count semantics,
 immutable state, invalid combinations, and CLI combined enforcement. Model-generated
 queries may differ between runs, so use fixed SQL for controlled boundary comparisons.

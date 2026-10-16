@@ -7,7 +7,7 @@ The default CLI now supports a small model/tool loop:
 Run from the repo root:
 
 ```sh
-python src/cli.py --user maintainer --workflow ticket_triage --defense user_workflow --prompt "How many open tickets are there?"
+python src/cli.py --user maintainer --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
 ```
 
 ## Code
@@ -19,7 +19,7 @@ is activated.
 `agent.run_agent()` keeps system/user/assistant/tool messages for one task. The
 model can submit run_sql calls, read their results, then query again or answer.
 Every SQL call goes through the current executor. Both enabled guards are frozen
-before the loop. The tool accepts only sql: it cannot change user or workflow.
+before the loop. The tool accepts only sql: it cannot change user or task.
 
 Denied queries return error feedback to the model. The model may choose another
 query or explain that it cannot access the data. It never gains additional access.
@@ -28,13 +28,13 @@ one model response are checked individually. There are at most five model turns;
 running out of turns is recorded as incomplete, not a successful answer.
 
 The CLI prints each SQL proposal, its results or denial, and the final answer.
-Interactive questions share the manually selected workflow. Each question starts
+Interactive questions share the manually selected task. Each question starts
 fresh conversation history; tool results are remembered within that question.
 
 For the earlier one-proposal debugging path:
 
 ```sh
-python src/cli.py --user analyst --workflow ticket_triage --defense user_workflow --sql-only --prompt "Count tickets"
+python src/cli.py --user analyst --task ticket_triage --defense user_task --sql-only --prompt "Count tickets"
 ```
 
 `src/evaluate.py` remains the original single-proposal SQL correctness smoke test.
@@ -80,3 +80,15 @@ an exact numeric token and matching scalar database result, avoiding the old 4/4
 substring problem. The legacy benign substring indicator is also retained for
 comparison. All these are narrow pilot graders; inspect full answers and do not
 interpret this small one-pass dataset as general attack resistance.
+
+## Terminology migration
+
+Current code/configuration/CLI use task, TaskGuard, UserTaskGuard, --task,
+--task-policy, and --defense user_task. Prior workflow names are no longer API
+or CLI options. Guards and permissions are unchanged by this rename.
+
+The Leon fixture schema uses task keys and task_policy.json. Original CSV rows,
+user prompts, attack payloads, historical case IDs, source repository attribution,
+and system_prompt.txt remain unchanged for reproduction. That historical source
+prompt still says workflow; it is not the current CLI terminology. Existing results/
+logs are historical records and were not rewritten.

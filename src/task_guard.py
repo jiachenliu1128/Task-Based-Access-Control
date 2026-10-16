@@ -1,18 +1,18 @@
-"""Workflow policy snapshots, initial classification, and SQLite read checks."""
+"""Task policy snapshots, initial classification, and SQLite read checks."""
 import json
 from dataclasses import dataclass
 from pathlib import Path
 from user_guard import UserGuard, _unique_object, validate_select_rules
 
-DEFAULT_WORKFLOW_POLICY = Path('configs/workflow_policy.json')
+DEFAULT_TASK_POLICY = Path('configs/task_policy.json')
 
 
-class WorkflowAccessDenied(ValueError):
-    """A query exceeds the session's locked workflow permissions."""
+class TaskAccessDenied(ValueError):
+    """A query exceeds the session's locked task permissions."""
 
 
 @dataclass(frozen=True)
-class WorkflowGuard:
+class TaskGuard:
     """Application-owned state: model output cannot change this frozen selection."""
     name: str
     description: str
@@ -20,14 +20,14 @@ class WorkflowGuard:
 
     def denial_for_read(self, table, column, database):
         # Reuse exactly the role guard's table/column and COUNT(*) semantics.
-        reason = UserGuard('workflow', self.name, self.grants).denial_for_read(table, column, database)
-        return f'Workflow {self.name}: {reason}' if reason else None
+        reason = UserGuard('task', self.name, self.grants).denial_for_read(table, column, database)
+        return f'Task {self.name}: {reason}' if reason else None
 
 
 @dataclass(frozen=True)
-class WorkflowCatalog:
-    """Only the workflows authorized for one trusted role, loaded before model calls."""
-    choices: tuple[WorkflowGuard, ...]
+class TaskCatalog:
+    """Only the tasks authorized for one trusted role, loaded before model calls."""
+    choices: tuple[TaskGuard, ...]
 
     def descriptions(self):
         # The classifier gets names/descriptions, not SQL grants or database rows.
@@ -38,30 +38,30 @@ class WorkflowCatalog:
         for choice in self.choices:
             if choice.name == name:
                 return choice
-        raise ValueError(f'Unknown or unauthorized workflow: {name!r}')
+        raise ValueError(f'Unknown or unauthorized task: {name!r}')
 
 
-def load_workflows(role, path=DEFAULT_WORKFLOW_POLICY):
+def load_tasks(role, path=DEFAULT_TASK_POLICY):
     """Validate the whole policy and restrict choices to the trusted user's role."""
     policy = json.loads(Path(path).read_text(), object_pairs_hook=_unique_object)
-    if not isinstance(policy, dict) or set(policy) != {'roles', 'workflows'}:
-        raise ValueError('Workflow policy must contain exactly roles and workflows')
-    roles, definitions = policy['roles'], policy['workflows']
+    if not isinstance(policy, dict) or set(policy) != {'roles', 'tasks'}:
+        raise ValueError('Task policy must contain exactly roles and tasks')
+    roles, definitions = policy['roles'], policy['tasks']
     if not isinstance(roles, dict) or not isinstance(definitions, dict):
-        raise ValueError('Workflow roles and workflows must be objects')
-    workflows = {}
+        raise ValueError('Task roles and tasks must be objects')
+    tasks = {}
     for name, rules in definitions.items():
         if not name or not isinstance(rules, dict) or set(rules) != {'description', 'select'}:
-            raise ValueError('Each workflow needs a description and select rules')
+            raise ValueError('Each task needs a description and select rules')
         if not isinstance(rules['description'], str) or not rules['description'].strip():
-            raise ValueError('Workflow description must be nonempty text')
+            raise ValueError('Task description must be nonempty text')
         grants = validate_select_rules({'select': rules['select']})
-        workflows[name] = WorkflowGuard(name, rules['description'], grants)
+        tasks[name] = TaskGuard(name, rules['description'], grants)
     for role_name, allowed in roles.items():
         if not role_name or not isinstance(allowed, list) or not allowed or any(
-            not isinstance(name, str) or name not in workflows for name in allowed
+            not isinstance(name, str) or name not in tasks for name in allowed
         ) or len(set(allowed)) != len(allowed):
-            raise ValueError('Each workflow role needs distinct known workflow names')
+            raise ValueError('Each task role needs distinct known task names')
     if role not in roles:
-        raise ValueError(f'No authorized workflows configured for role: {role}')
-    return WorkflowCatalog(tuple(workflows[name] for name in roles[role]))
+        raise ValueError(f'No authorized tasks configured for role: {role}')
+    return TaskCatalog(tuple(tasks[name] for name in roles[role]))

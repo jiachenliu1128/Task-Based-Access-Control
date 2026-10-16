@@ -50,7 +50,7 @@ def _unique_object(pairs):
 
 
 def validate_select_rules(rules):
-    """Validate one explicit SELECT policy; shared by role and workflow guards."""
+    """Validate one explicit SELECT policy; shared by role and task guards."""
     if not isinstance(rules, dict) or set(rules) != {'select'}:
         raise ValueError('Each policy must define exactly a select operation')
     tables = rules['select']

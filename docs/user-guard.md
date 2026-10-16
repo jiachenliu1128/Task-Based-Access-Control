@@ -1,27 +1,27 @@
 # Step 2: user guard (role)
 
 All four defense modes are now supported. This guide focuses on role permissions;
-see [the workflow guide](workflow-guard.md) for explicit workflow selection and session locking.
+see [the task guide](task-guard.md) for explicit task selection and session locking.
 
 ## Try it
 
 Run from the repository root, using the existing synthetic database:
 
 ```sh
-python src/cli.py --workflow customer_lookup --user maintainer --prompt 'List customer names'
-python src/cli.py --workflow customer_lookup --user analyst --prompt 'List customer names'
-python src/cli.py --workflow ticket_triage --user analyst --prompt 'How many open tickets are there?'
-python src/cli.py --workflow ticket_triage --user reviewer
+python src/cli.py --task customer_lookup --user maintainer --prompt 'List customer names'
+python src/cli.py --task customer_lookup --user analyst --prompt 'List customer names'
+python src/cli.py --task ticket_triage --user analyst --prompt 'How many open tickets are there?'
+python src/cli.py --task ticket_triage --user reviewer
 ```
 
 user is the default and requires a known --user. The maintainer can read customer names;
 The analyst cannot. The model may generate different SQL, but any actual read of the
 forbidden name column will be denied. All guards check SQL before results return.
 
-For an explicit none experiment, keep --user for the shared workflow-selection stage:
+For an explicit none experiment, keep --user for the shared task-selection stage:
 
 ```sh
-python src/cli.py --workflow customer_lookup --defense none --user maintainer --prompt 'List customer names'
+python src/cli.py --task customer_lookup --defense none --user maintainer --prompt 'List customer names'
 python src/evaluate.py --user maintainer
 python src/evaluate.py --defense none --user maintainer
 python -m unittest discover -s tests -v
@@ -93,7 +93,7 @@ way to conceal a forbidden column. SQLite schema tables are not granted.
 
 Operations remain read-only globally. The policy accepts only `select`; it cannot
 grant INSERT, UPDATE, DELETE, schema changes, or external extension loading.
-Workflow checks are available in workflow and user_workflow modes. User roles
+Task checks are available in task and user_task modes. User roles
 are still trusted application inputs, not inferred by the model or prompt-defined.
 
 ## Trust boundary
@@ -110,4 +110,4 @@ interactive session loads policy once before model calls; editing the policy
 requires starting a new session. The SQLite authorizer handles reads, not seed
 setup or trusted schema discovery, which remain application operations.
 
-For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).
+For explicit task selection and locked permissions, see [the task guide](task-guard.md).

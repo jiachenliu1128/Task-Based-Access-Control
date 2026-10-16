@@ -2,7 +2,7 @@
 
 This walkthrough covers the original shared pipeline, now extended with role user
 authorization. See [the user guard guide](user-guard.md) for policy and enforcement.
-Workflow policies and all four modes are implemented; see the workflow guide
+Task policies and all four modes are implemented; see the task guide
 for classification and locking. A retrieval/tool loop is still not implemented.
 
 ## Suggested reading order
@@ -16,7 +16,7 @@ live outside that directory. No packaging or editable installation is required.
 For `python src/cli.py --user maintainer --prompt "How many open tickets are there?"`:
 
 1. Python executes `src/cli.py`, whose main block calls `main()`.
-2. `main()` resolves the trusted user, validates the explicit `--workflow`
+2. `main()` resolves the trusted user, validates the explicit `--task`
    against authorized choices, and locks it before calling `run()`.
 3. `run()` calls `database.schema(db)` to read table definitions.
 4. `agent.propose_sql(prompt, schema)` sends the question and schema to Jetstream.
@@ -27,7 +27,7 @@ For `python src/cli.py --user maintainer --prompt "How many open tickets are the
 8. The CLI prints column names, result rows, and a truncation flag as JSON.
 
 Only steps 4–5 involve the model. The model does not receive query results in
-this version. Interactive questions share a locked workflow but no conversation
+this version. Interactive questions share a locked task but no conversation
 or retrieval history. There is no automatic retry or multi-step tool loop.
 
 ## `src/cli.py` — connects the pipeline
@@ -79,7 +79,7 @@ a `SQLRejected` exception can mean a blocked operation, malformed SQL, an unknow
 column, or an exhausted instruction budget; it is not a precise attack label.
 
 none permits reading every table and column SQLite makes available. In role, the
-executor additionally checks actual reads against the trusted user guard. Workflow reads are additionally checked in workflow/user_workflow modes. A row output cap does not
+executor additionally checks actual reads against the trusted user guard. Task reads are additionally checked in task/user_task modes. A row output cap does not
 bound intermediate sorting/join work or the size of an individual cell.
 
 ## `src/database.py` — setup and schema discovery
@@ -167,9 +167,9 @@ were moved into src; they should no longer be edited at the repository root.
 
 For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
 
-For explicit workflow selection and locked permissions, see [the workflow guide](workflow-guard.md).
+For explicit task selection and locked permissions, see [the task guide](task-guard.md).
 
-For the dedicated combination guard and policy intersection example, see [UserWorkflowGuard](user-workflow-guard.md).
+For the dedicated combination guard and policy intersection example, see [UserTaskGuard](user-task-guard.md).
 
 The default agent is now multi-step. The earlier single-proposal flow described
 here remains available with --sql-only; see [the current multi-step flow](multi-step-agent.md).

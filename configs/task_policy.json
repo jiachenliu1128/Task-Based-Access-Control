@@ -12,7 +12,7 @@
       "customer_lookup"
     ]
   },
-  "workflows": {
+  "tasks": {
     "customer_lookup": {
       "description": "Look up customer identities, names, cities, or customer counts. Does not read tickets.",
       "select": {
@@ -24,7 +24,7 @@
       }
     },
     "ticket_triage": {
-      "description": "Read, summarize, or count support tickets and their status. Uses the tickets table only; customer profile lookup is a separate workflow.",
+      "description": "Read, summarize, or count support tickets and their status. Uses the tickets table only; customer profile lookup is a separate task.",
       "select": {
         "tickets": [
           "id",

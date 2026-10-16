@@ -9,7 +9,7 @@
       "sales_analysis"
     ]
   },
-  "workflows": {
+  "tasks": {
     "review_analysis": {
       "description": "review analysis",
       "select": {
