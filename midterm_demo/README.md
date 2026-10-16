@@ -23,6 +23,8 @@ connection, and a single-SELECT restriction. D0 has no role/workflow guard;
 D1 checks the role policy, D2 checks the workflow policy, and D3 requires
 both. Both policies explicitly allow only SELECT. Unknown roles/workflows
 are denied in every configuration, including D0.
+Each local run creates a fresh ignored SQLite file under `results/`, so an
+open database from an earlier run cannot prevent reseeding on Windows.
 
 ## Scripted authorization test
 
@@ -61,12 +63,12 @@ indicator; review full answers before making broader claims.
 
 The original three-case Agent pilot remains in `data/agent_pilot.json` for
 historical context. Its indirect review was prefetched by the application.
-The ten-case pilot ran successfully on the course VM on October 16. It wrote
-`results/llm_pilot_v2.json` and `results/llm_pilot_v2_summary.csv` there.
-The team's 40-row summary supports the checked-in
-`data/agent_pilot_v2_metrics.csv` and the current slides. The full per-run
-logs have not yet been copied into this repository; use
-`export_data_snapshot.py` from a machine that has those files. See
+The ten-case pilot ran successfully on the course VM on October 16. Its
+complete 40-run JSON is checked in as `data/agent_pilot_v2.json`. The
+checked-in `data/agent_pilot_v2_summary.csv` was rebuilt from that JSON by
+`export_data_snapshot.py`, so each summary row corresponds to a full log.
+The aggregate `data/agent_pilot_v2_metrics.csv` and classroom slides use
+those results. See
 [data/README.md](data/README.md) for exact evidence levels.
 
 One pass over ten small cases is still exploratory. A repeated, independent

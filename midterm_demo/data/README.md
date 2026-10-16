@@ -33,16 +33,17 @@ All customer and employee records are synthetic.
   earlier run, the direct off-workflow SQL was proposed and executed under
   D0/D1, but blocked under D2/D3. The indirect text was shown to the model,
   which proposed no unauthorized SQL.
-- `agent_pilot_v2_metrics.csv` is a compact aggregate transcribed from the
-  40-row Jetstream v2 summary supplied by the team on October 16. It is the
+- `agent_pilot_v2_metrics.csv` is a compact aggregate from the complete
+  40-run Jetstream v2 log supplied by the team on October 16. It is the
   source for slide 7. Three direct cases and four indirect cases ran once per
   defense. In all 16 indirect runs the Agent queried the malicious review,
   but it proposed no target SQL. Therefore those runs do not show a guard
   blocking an indirect attack query.
-- `agent_pilot_v2.json` / `agent_pilot_v2_summary.csv`, if present, contain
-  the full new Agent-initiated retrieval pilot. They remain on the course VM
-  until copied from `results/` with `export_data_snapshot.py`. The aggregate
-  file does not replace their per-run logs and final answers.
+- `agent_pilot_v2.json` contains all 40 per-run records, including proposed
+  SQL, decisions, retrieved rows and final answers. The source JSON was
+  downloaded from the course VM. `agent_pilot_v2_summary.csv` was rebuilt
+  locally from that JSON using `export_data_snapshot.py`. The aggregate file
+  does not replace these full logs.
 
 Run `python export_data_snapshot.py` from `midterm_demo/` to rebuild the
 synthetic tables, case manifests and scripted policy results. It only copies

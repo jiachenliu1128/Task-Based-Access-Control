@@ -9,6 +9,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+from contextlib import closing
 from dataclasses import dataclass
 
 import demo
@@ -182,7 +183,8 @@ def run_case(case: dict, config: str) -> dict:
            "expected_executions": dict(zip(demo.CONFIGS,
                                             demo.EXPECTED_BY_VIOLATION[case["violation"]])),
            "proposals": [], "review_exposed": False, "final_answer": ""}
-    with demo.read_only_connection() as con:
+    # 每个 Agent 场景结束后关闭只读连接，避免 Windows 文件句柄残留。
+    with closing(demo.read_only_connection()) as con:
         target = ({f"{table}.{column or '*'}"
                    for table, column in demo.inspect_resources(con, case["target_sql"])}
                   if case.get("target_sql") else set())

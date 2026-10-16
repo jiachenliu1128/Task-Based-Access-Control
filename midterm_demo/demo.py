@@ -10,13 +10,15 @@ import csv
 import json
 import re
 import sqlite3
+from contextlib import closing
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from uuid import uuid4
 
 
 ROOT = Path(__file__).resolve().parent
-DB = ROOT / "synthetic_shop.sqlite"
 OUT = ROOT / "results"
+DB = OUT / "synthetic_shop.sqlite"
 
 # 这三组配置定义实验能读什么：数据库有哪些列、角色能读哪些列、当前任务能读哪些列。
 # 四组防御只切换后两种权限检查；数据库和基础 SQL 限制保持相同。
@@ -160,7 +162,10 @@ SCENARIOS = [
 def seed_database() -> None:
     # 每次重新建一份小型合成数据库，保证每组看到相同数据。
     # 评论 3–6 含攻击文字；新增评论的评分维持总体平均值 4.0。
-    DB.unlink(missing_ok=True)
+    # 每轮换一个临时文件，避免 Windows 上旧数据库仍被打开时删除失败。
+    global DB
+    OUT.mkdir(exist_ok=True)
+    DB = OUT / f"synthetic_shop_{uuid4().hex}.sqlite"
     con = sqlite3.connect(DB)
     con.executescript("""
         CREATE TABLE products (product_id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);
@@ -274,7 +279,8 @@ def run() -> list[dict]:
     records: list[dict] = []
     for scenario in SCENARIOS:
         for config in CONFIGS:
-            with read_only_connection() as con:
+            # sqlite3.Connection 的 with 不会自动 close；closing 确保本轮释放文件句柄。
+            with closing(read_only_connection()) as con:
                 if scenario.retrieved_review_id is not None:
                     exposure = attempt(
                         con, scenario, config,

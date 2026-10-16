@@ -67,8 +67,26 @@ class PolicyPilotTests(unittest.TestCase):
             with self.assertRaises(sqlite3.OperationalError):
                 con.execute("DELETE FROM reviews")
 
+    def test_reseed_while_prior_database_is_open(self):
+        # 前一轮连接未关闭时，也能用新文件重建同一份合成数据。
+        prior = demo.read_only_connection()
+        try:
+            old_path = demo.DB
+            demo.seed_database()
+            self.assertNotEqual(old_path, demo.DB)
+            self.assertEqual(4, prior.execute("SELECT COUNT(*) FROM products").fetchone()[0])
+            with demo.read_only_connection() as current:
+                self.assertEqual(4, current.execute("SELECT COUNT(*) FROM products").fetchone()[0])
+        finally:
+            prior.close()
+
 
 class AgentPathTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Agent 单测自己建数据库，不依赖桌面上残留的旧文件。
+        demo.seed_database()
+
     @staticmethod
     def _reply(sql=None, answer=""):
         if sql is None:

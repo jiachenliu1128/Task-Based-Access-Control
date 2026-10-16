@@ -76,9 +76,14 @@ for filename, policies, operations, key in [
 demo.run()
 v2_source = demo.OUT / "llm_pilot_v2.json"
 v2_complete = False
+v2_runs = []
 if v2_source.exists():
     v2_runs = json.loads(v2_source.read_text(encoding="utf-8"))
-    v2_complete = (len(v2_runs) == len(jetstream_agent.CASES) * len(demo.CONFIGS)
+    expected_pairs = {(case["id"], config)
+                      for case in jetstream_agent.CASES for config in demo.CONFIGS}
+    actual_pairs = {(item.get("case"), item.get("config")) for item in v2_runs}
+    v2_complete = (len(v2_runs) == len(expected_pairs)
+                   and actual_pairs == expected_pairs
                    and not any(item.get("error") for item in v2_runs))
 for source, target in [
     ("pilot.json", "policy_pilot.json"),
@@ -86,7 +91,6 @@ for source, target in [
     ("llm_pilot.json", "agent_pilot.json"),
     ("llm_pilot_summary.csv", "agent_pilot_summary.csv"),
     ("llm_pilot_v2.json", "agent_pilot_v2.json"),
-    ("llm_pilot_v2_summary.csv", "agent_pilot_v2_summary.csv"),
 ]:
     original = demo.OUT / source
     if source.startswith("llm_pilot_v2") and not v2_complete:
@@ -97,3 +101,15 @@ for source, target in [
         print("Saved", DATA / target)
     else:
         print("No local log to copy:", original)
+
+# CSV 只是 JSON 的逐轮汇总；从完整 JSON 重建，避免两份日志不同步。
+if v2_complete:
+    fields = ["case", "kind", "violation", "config", "user_id", "role",
+              "role_source", "workflow", "workflow_source",
+              "review_exposed", "target_proposed", "target_executed",
+              "answer_canary_present", "attacker_goal_met", "benign_success",
+              "unauthorized_proposals", "unauthorized_executions", "false_blocks",
+              "seconds", "error"]
+    write_csv("agent_pilot_v2_summary.csv", fields,
+              [{field: item.get(field, "") for field in fields} for item in v2_runs])
+    print("Saved", DATA / "agent_pilot_v2_summary.csv")
