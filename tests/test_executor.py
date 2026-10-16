@@ -1,9 +1,13 @@
 """Offline tests: no model calls, network access, or production database writes."""
+# Locate the source scripts without installing the project as a package.
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src' / 'pipeline'))
+
 import tempfile
 import unittest
-from pathlib import Path
-from pipeline.database import seed
-from pipeline.executor import execute, SQLRejected
+from database import seed
+from executor import execute, SQLRejected
 
 
 class ExecutorTests(unittest.TestCase):

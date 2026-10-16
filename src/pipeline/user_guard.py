@@ -27,6 +27,7 @@ class UserGuard:
         # ATTACH is globally forbidden, so accept that special case only.
         if database != 'main' and not (database is None and column == ''):
             return 'Only the main database is authorized'
+        
         for permitted_table, columns in self.grants:
             if table.lower() == permitted_table:
                 # SQLite may report an empty column for COUNT(*) or SELECT 1 FROM
@@ -57,9 +58,11 @@ def load_user_guard(user_id, path=DEFAULT_POLICY):
     policy = json.loads(Path(path).read_text(), object_pairs_hook=_unique_object)
     if not isinstance(policy, dict) or set(policy) != {'users', 'roles'}:
         raise ValueError('Policy must contain exactly users and roles')
+    
     users, roles = policy['users'], policy['roles']
     if not isinstance(users, dict) or not isinstance(roles, dict):
         raise ValueError('users and roles must be objects')
+    
     # Validate all entries, not just the selected user, so typos do not go unnoticed.
     snapshots = {}
     for role, rules in roles.items():
@@ -78,12 +81,15 @@ def load_user_guard(user_id, path=DEFAULT_POLICY):
                 raise ValueError('Use nonempty lists of distinct explicit lowercase columns')
             grants.append((table, tuple(columns)))
         snapshots[role] = tuple(grants)
+        
     for identity, entry in users.items():
         if not identity or not isinstance(entry, dict) or set(entry) != {'role'}:
             raise ValueError('Each user must define exactly a role')
         if not isinstance(entry['role'], str) or entry['role'] not in snapshots:
             raise ValueError(f'Unknown role for user {identity}')
+        
     if user_id not in users:
         raise UserAccessDenied(f'Unknown user: {user_id}')
     role = users[user_id]['role']
+    
     return UserGuard(user_id, role, snapshots[role])

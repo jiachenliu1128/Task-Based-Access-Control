@@ -14,7 +14,7 @@ src/pipeline/
 tests/          # Offline execution tests
 data/           # Generated database (ignored by Git)
 docs/           # Usage guide
-pyproject.toml  # Package, dependencies, and CLI entry points
+requirements.txt # Runtime dependencies
 ```
 
 ## Quick start
@@ -23,19 +23,20 @@ Run from the repository root:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -e .
-.venv/bin/wbac --init-db  # First time only; refuses to replace an existing database
-.venv/bin/wbac --user alice --prompt "How many open tickets are there?"
-.venv/bin/wbac --user alice
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python src/pipeline/cli.py --init-db  # First time only; refuses to replace an existing database
+python src/pipeline/cli.py --user maintainer --prompt "How many open tickets are there?"
+python src/pipeline/cli.py --user maintainer
 ```
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/wbac-evaluate --user alice
+python -m unittest discover -s tests -v
+python src/pipeline/evaluate.py --user maintainer
 ```
 
 See [the usage guide](docs/basic-agent.md) for model settings and SQL restrictions.
 
 For a file-by-file explanation, see [the code walkthrough](docs/code-walkthrough.md).
 
-For D1 user permissions and the updated commands, see [the user guard guide](docs/user-guard.md).
+For role user permissions and the updated commands, see [the user guard guide](docs/user-guard.md).

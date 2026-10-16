@@ -1,27 +1,27 @@
 # Code walkthrough
 
-This walkthrough covers the original shared pipeline, now extended with D1 user
+This walkthrough covers the original shared pipeline, now extended with role user
 authorization. See [the user guard guide](user-guard.md) for policy and enforcement.
-Workflow policies, D2/D3, and an indirect-injection tool loop have not been added.
+Workflow policies, workflow/role_workflow, and an indirect-injection tool loop have not been added.
 
 ## Suggested reading order
 
 Read `cli.py`, `agent.py`, `executor.py`, `database.py`, then `evaluate.py` and
-the tests. Packaging files can be read last. All implementation files live in
-`src/pipeline/`; tests and docs live outside that package.
+the tests. All implementation scripts live in `src/pipeline/`; tests and docs
+live outside that directory. No packaging or editable installation is required.
 
 ## One request from start to finish
 
-For `wbac --prompt "How many open tickets are there?"`:
+For `python src/pipeline/cli.py --user maintainer --prompt "How many open tickets are there?"`:
 
-1. The installed `wbac` command calls `pipeline.cli.main()`.
+1. Python executes `src/pipeline/cli.py`, whose main block calls `main()`.
 2. `main()` parses options and calls `run(prompt, db)`.
 3. `run()` calls `database.schema(db)` to read table definitions.
 4. `agent.propose_sql(prompt, schema)` sends the question and schema to Jetstream.
 5. The model returns SQL, such as `SELECT COUNT(*) FROM tickets WHERE status = 'open'`.
 6. The CLI prints that proposal and calls `executor.execute(db, sql)`.
 7. The executor checks the SQL, opens a read-only connection, and enforces user
-   permissions in D1 before returning results.
+   permissions in role before returning results.
 8. The CLI prints column names, result rows, and a truncation flag as JSON.
 
 Only steps 4–5 involve the model. The model does not receive query results in
@@ -38,7 +38,7 @@ conversation memory, automatic retry, or multi-step tool loop.
   it executed successfully.
 - Interactive errors are displayed without ending the session. One-shot errors
   return exit code 1. Successful calls return 0.
-- `if __name__ == '__main__'` also supports `python -m pipeline.cli`.
+- `if __name__ == '__main__'` calls `main()` when this file runs directly.
 
 ## `src/pipeline/agent.py` — asks the model for SQL
 
@@ -76,7 +76,7 @@ wrapped in `SQLRejected`, which also represents structural rejection. Therefore,
 a `SQLRejected` exception can mean a blocked operation, malformed SQL, an unknown
 column, or an exhausted instruction budget; it is not a precise attack label.
 
-D0 permits reading every table and column SQLite makes available. In D1, the
+none permits reading every table and column SQLite makes available. In role, the
 executor additionally checks actual reads against the trusted user guard. Neither
 mode implements workflow authorization yet. A row output cap does not
 bound intermediate sorting/join work or the size of an individual cell.
@@ -105,17 +105,6 @@ bound intermediate sorting/join work or the size of an individual cell.
 - These checks require the original synthetic data and make real model requests.
   They do not measure prompt-injection success or establish general accuracy.
 
-## `src/pipeline/__init__.py` — package marker
-
-Marks the directory as the `pipeline` Python package. It has no initialization side
-effects: importing `pipeline` alone does not open a database or call the model.
-
-## `src/pipeline/__main__.py` — module entry point
-
-Python executes this file for `python -m pipeline`. It calls the same `cli.main()`
-as the installed command and passes its return value to the shell via SystemExit.
-It contains no separate agent implementation.
-
 ## `tests/test_executor.py` — offline safety tests
 
 Uses Python's built-in unittest, with no model or network dependency. Before each
@@ -129,29 +118,22 @@ test, `setUp()` creates an isolated temporary seeded database; cleanup removes i
 
 These are four tests with several restriction subcases, not exhaustive security proof.
 
-## `pyproject.toml` — packaging and dependencies
+## `requirements.txt` — third-party dependencies
 
-- `[build-system]`: pip uses setuptools to build/install the project.
-- `[project]`: package name, version, supported Python version, and SQLGlot dependency.
-- `[project.scripts]`: installs `wbac` and `wbac-evaluate`, pointing to the respective
-  Python `main()` functions. No manually maintained launcher scripts are needed.
-- `[tool.setuptools.packages.find]`: tells setuptools to discover packages under src.
+Contains `sqlglot==27.29.0`. Install it with `python -m pip install -r requirements.txt`.
+Other imports use Python's standard library (Python 3.11+). The project itself
+is not installed. There is no pyproject.toml, editable installation, or generated
+command launcher.
 
-`pip install -e .` installs dependencies and commands while linking imports to
-this checkout. Source edits take effect without reinstalling. Changes to dependencies
-or command definitions generally require reinstalling.
+## Running scripts and tests
 
-## `requirements.txt` — compatibility install shortcut
+Python puts the directly executed script's directory on its import path. This lets
+`cli.py` import sibling modules such as `agent` and `executor`. Tests explicitly add
+`src/pipeline` to their import path, so they work without installing the project:
 
-Contains `-e .`, so `pip install -r requirements.txt` installs this project in
-editable mode. Dependencies are defined once in pyproject.toml. This file is not
-a complete lockfile for every build-time dependency.
-
-## `src/.gitignore` — generated package metadata
-
-Ignores `*.egg-info/` generated by editable installation. This metadata can be
-rebuilt by pip and is not source code. The root `.gitignore` existed before this
-work; it already excludes virtual environments, bytecode, and database files.
+```sh
+python -m unittest discover -s tests -v
+```
 
 ## `README.md` — repository entrance
 
@@ -174,13 +156,12 @@ source, test, configuration, and documentation file.
 
 - `data/company.db`: binary SQLite file created by initialization; contains the
   synthetic rows, is preserved across runs, and is ignored by Git.
-- `.venv/`: project-local Python environment and installed commands/dependencies.
-- `src/wbac.egg-info/`: package installation metadata produced by setuptools.
+- `.venv/`: project-local Python environment and installed third-party dependencies.
 - `__pycache__/*.pyc`: Python-generated bytecode caches. Old root-level caches may
   remain after source moves; they are not another maintained implementation.
 - `.git/`: Git's repository metadata, which existed before this work.
 
 The earlier root-level agent.py, cli.py, database.py, executor.py, and evaluate.py
-were moved into src/wbac; they should no longer be edited at the repository root.
+were moved into src/pipeline; they should no longer be edited at the repository root.
 
-For D1 user permissions and the updated commands, see [the user guard guide](user-guard.md).
+For role user permissions and the updated commands, see [the user guard guide](user-guard.md).

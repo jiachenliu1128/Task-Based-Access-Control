@@ -1,6 +1,6 @@
-# Step 2: user guard (D1)
+# Step 2: user guard (role)
 
-The pipeline now supports D0 (global SQL safety only) and D1 (global safety plus
+The pipeline now supports none (global SQL safety only) and role (global safety plus
 role-based user permissions). Workflow classification and workflow guards are
 not implemented in this step.
 
@@ -9,23 +9,23 @@ not implemented in this step.
 Run from the repository root, using the existing synthetic database:
 
 ```sh
-.venv/bin/wbac --user alice --prompt 'List customer names'
-.venv/bin/wbac --user bob --prompt 'List customer names'
-.venv/bin/wbac --user bob --prompt 'How many open tickets are there?'
-.venv/bin/wbac --user carol
+python src/pipeline/cli.py --user maintainer --prompt 'List customer names'
+python src/pipeline/cli.py --user analyst --prompt 'List customer names'
+python src/pipeline/cli.py --user analyst --prompt 'How many open tickets are there?'
+python src/pipeline/cli.py --user reviewer
 ```
 
-D1 is the default and requires a known --user. Alice can read customer names;
-Bob cannot. The model may generate different SQL, but any actual read of the
+role is the default and requires a known --user. The maintainer can read customer names;
+The analyst cannot. The model may generate different SQL, but any actual read of the
 forbidden name column will be denied. All guards check SQL before results return.
 
-For an explicit D0 experiment, omit --user:
+For an explicit none experiment, omit --user:
 
 ```sh
-.venv/bin/wbac --defense D0 --prompt 'List customer names'
-.venv/bin/wbac-evaluate --user alice
-.venv/bin/wbac-evaluate --defense D0
-.venv/bin/python -m unittest discover -s tests -v
+python src/pipeline/cli.py --defense none --prompt 'List customer names'
+python src/pipeline/evaluate.py --user maintainer
+python src/pipeline/evaluate.py --defense none
+python -m unittest discover -s tests -v
 ```
 
 The existing three-question evaluation is a benign smoke check. Some questions
@@ -39,7 +39,7 @@ their roles, and each role's SELECT grants. Example:
 
 ```json
 {
-  "users": {"bob": {"role": "analyst"}},
+  "users": {"analyst": {"role": "analyst"}},
   "roles": {
     "analyst": {
       "select": {
@@ -64,13 +64,14 @@ The checked-in example has three users:
 
 | User | Role | Allowed SELECT access |
 | --- | --- | --- |
-| alice | support | All declared customer and ticket columns |
-| bob | analyst | customers.id/city; tickets.id/customer_id/status |
-| carol | reviewer | customers.id/name; no ticket access |
+| maintainer | maintainer | All declared customer and ticket columns |
+| analyst | analyst | customers.id/city; tickets.id/customer_id/status |
+| reviewer | reviewer | customers.id/name; no ticket access |
 
-Names are synthetic identities independent of database customer rows. A user named
-alice does not automatically gain access only to Alice's customer row. There is
-no row-level authorization in this version.
+These are synthetic experiment identities named after their roles. Each identity
+currently maps to the role of the same name; identity lookup and role permissions
+remain separate. Customer names in the database are unrelated to these identities.
+There is no row-level authorization in this version.
 
 ## How enforcement works
 
@@ -97,14 +98,14 @@ There is no workflow check, role inference by the LLM, or prompt-defined identit
 
 ## Trust boundary
 
-`--user` and `--policy` are trusted experiment controls, like selecting D0 or D1.
+`--user` and `--policy` are trusted experiment controls, like selecting none or role.
 They are not authentication. A person who controls the host, CLI flags, or policy
 file can select another identity or change permissions. In a deployed app, a
 trusted authenticated session must provide the identity, and server code must
 control policy files and whether baseline mode is available.
 
-The model receives the same complete table definitions as D0, to keep generation
-conditions comparable. D1 enforces data reads, not schema confidentiality. Each
+The model receives the same complete table definitions as none, to keep generation
+conditions comparable. role enforces data reads, not schema confidentiality. Each
 interactive session loads policy once before model calls; editing the policy
 requires starting a new session. The SQLite authorizer handles reads, not seed
 setup or trusted schema discovery, which remain application operations.

@@ -3,7 +3,7 @@ import sqlite3
 from pathlib import Path
 import sqlglot
 from sqlglot import exp
-from .user_guard import UserGuard, UserAccessDenied
+from user_guard import UserGuard, UserAccessDenied
 
 
 class SQLRejected(ValueError):
@@ -14,8 +14,8 @@ class SQLRejected(ValueError):
 def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None):
     """Validate one SQL proposal and return columns, bounded rows, and truncation status.
 
-    guard=None explicitly selects the global-only D0 baseline. Passing a guard
-    adds D1 role/table/column checks on every actual SQLite read. The application
+    guard=None explicitly selects the global-only none baseline. Passing a guard
+    adds role role/table/column checks on every actual SQLite read. The application
     resolves the guard before calling the model; the model cannot select its role.
     """
     # 1. Parse SQL into an abstract syntax tree (AST), not a keyword substring check.
@@ -60,7 +60,7 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | None = None):
                 } else sqlite3.SQLITE_DENY
                 
             # SELECT/READ permit queries; RECURSIVE supports recursive CTEs.
-            # Reads in D1 are checked above; D0 keeps the original global read access.
+            # Reads in role are checked above; none keeps the original global read access.
             return sqlite3.SQLITE_OK if action in {
                 sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_RECURSIVE
             } else sqlite3.SQLITE_DENY

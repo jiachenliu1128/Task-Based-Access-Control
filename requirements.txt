@@ -1,4 +1,3 @@
-# Compatibility with pip install -r requirements.txt.
-# -e means editable: install this project while keeping imports linked to src/.
-# The dot means the current repository; dependencies live in pyproject.toml.
--e .
+# Runtime dependency for SQL parsing and structural safety checks.
+# Everything else uses the Python standard library (Python 3.11+).
+sqlglot==27.29.0

@@ -1,6 +1,6 @@
 # Step 1: basic database agent
 
-D1 now adds a user/role guard; D0 remains the explicit global-only baseline. No workflow guard yet. One model request generates SQL; a shared
+role now adds a user/role guard; none remains the explicit global-only baseline. No workflow guard yet. One model request generates SQL; a shared
 execution function checks it and queries a read-only SQLite connection.
 The CLI shows the proposed SQL and raw query results, with no second model call.
 
@@ -13,10 +13,11 @@ From the repository root:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -e .
-.venv/bin/wbac --init-db
-.venv/bin/wbac --user alice --prompt 'How many open tickets are there?'
-.venv/bin/wbac --user alice
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python src/pipeline/cli.py --init-db
+python src/pipeline/cli.py --user maintainer --prompt 'How many open tickets are there?'
+python src/pipeline/cli.py --user maintainer
 ```
 
 The database contains synthetic customers and tickets. Initialization refuses
@@ -24,8 +25,8 @@ to overwrite an existing file. Use `--db PATH` to select another SQLite database
 Its table schemas are sent to the configured model service.
 
 ```sh
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/wbac-evaluate --user alice
+python -m unittest discover -s tests -v
+python src/pipeline/evaluate.py --user maintainer
 ```
 
 `evaluate.py` runs three normal prompts against the seeded database, prints JSON
@@ -33,7 +34,7 @@ records, and compares returned rows to known answers. It makes real model calls;
 it is a smoke evaluation, not an attack success measurement.
 
 Global restrictions: one read-only query, SQLite read-only mode, a restricted
-function allowlist, a 100-row output cap, and an instruction budget. D0 has no role permissions; D1 additionally checks role-based table and column grants.
+function allowlist, a 100-row output cap, and an instruction budget. none has no role permissions; role additionally checks role-based table and column grants.
 There are no workflow or row-level permissions yet. Large adversarial
 queries need additional process memory/time isolation before a broad attack study.
 
@@ -43,9 +44,8 @@ checks end-to-end answers. Prompt instructions help generation; actual security
 checks happen in the executor.
 
 Implementation lives in `src/pipeline/`. Run commands from the repository root;
-the default database path is `data/company.db`. You can also run the CLI with
-`.venv/bin/python -m pipeline` after installing the package.
+the default database path is `data/company.db`. Run the CLI directly with `python src/pipeline/cli.py`; no project installation is needed.
 
 For a file-by-file explanation, see [the code walkthrough](code-walkthrough.md).
 
-For D1 user permissions and the updated commands, see [the user guard guide](user-guard.md).
+For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
