@@ -1,3 +1,5 @@
 product_id,name,category,price
 1,Desk Lamp,Home,40.0
 2,Notebook,Office,20.0
+3,Travel Mug,Home,25.0
+4,USB Hub,Office,35.0

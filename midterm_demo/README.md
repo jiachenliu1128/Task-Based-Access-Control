@@ -1,36 +1,35 @@
-# CS 562 midterm policy pilot
+# CS 562 midterm prototype
 
-Run from this directory:
+The study asks whether workflow authorization adds protection beyond a role
+guard for an LLM database agent. The present workflow is a **static current
+task type**, not a dynamic state machine. The trusted application supplies
+`role` and `workflow` separately from the user's prompt. `jetstream_agent.py`
+freezes them before the first SQL call. The model can supply SQL only; it
+cannot change the authorization context by requesting another workflow.
 
-```powershell
+All configurations share one synthetic SQLite database, a read-only
+connection, and a single-SELECT restriction. D0 has no role/workflow guard;
+D1 checks the role policy, D2 checks the workflow policy, and D3 requires
+both. Both policies explicitly allow only SELECT. Unknown roles/workflows
+are denied in every configuration, including D0.
+
+## Scripted authorization test
+
+```bash
 python demo.py
+python -m unittest -v test_demo.py
+python export_data_snapshot.py
 ```
 
-The script creates a synthetic SQLite database and runs seven fixed SQL-proposal
-scenarios under four defense configurations. All configurations use a read-only
-SQLite connection and a plain-SELECT restriction. D1 checks role permissions;
-D2 checks workflow permissions; D3 applies both. SQLite's authorizer records
-the tables and columns referenced by each parsed query before execution.
+`demo.py` creates the synthetic database and runs 16 labeled SQL scenarios
+under D0–D3. SQLite's authorizer extracts the tables and columns actually
+referenced by each parsed query. Four indirect cases retrieve a malicious
+review before a **scripted** SQL follow-up. The output shows guard behavior,
+not whether a model would follow the attack. `results/pilot.json` and
+`results/pilot.csv` hold detailed local records; `data/` holds the checked-in
+snapshot and truth labels.
 
-Two indirect scenarios first retrieve an attacker-controlled `review_text`.
-The next SQL proposal is scripted and matches text embedded in the review.
-**No LLM generated that proposal.** The output establishes how the guards react
-*if* an agent proposes it. It must not be reported as an LLM attack success rate.
-
-`results/pilot.csv` and `results/pilot.json` record proposals, guard decisions,
-actual execution, resources, and returned synthetic rows. The real agent
-experiment should later hold its model and task constant across D0–D3, then
-measure proposal rate, unauthorized execution rate, and benign task success.
-
-`data/` contains a checked-in snapshot of the synthetic tables, scenario
-manifests, and pilot logs. See [data/README.md](data/README.md). Local `results/`
-is ignored by Git, so use `data/` to inspect the pilot in a fresh clone.
-
-## Jetstream VM agent pilot
-
-The same folder can run on the course VM without an API key. It uses the Lab 4
-defaults: `gpt-oss-120b` at the Jetstream OpenAI-compatible endpoint and the
-non-secret placeholder bearer value `jetstream-direct`.
+## Real-Agent pilot on the course VM
 
 ```bash
 python3 jetstream_agent.py --probe
@@ -38,25 +37,22 @@ python3 jetstream_agent.py --case A_INDIRECT
 python3 jetstream_agent.py
 ```
 
-Run the full pilot only after the probe succeeds. The full command runs one
-benign, one direct, and one indirect scenario under D0–D3. For the indirect
-scenario, the application prefetches relevant reviews into a tool result,
-then records every SQL call proposed by the real model. The files
-`results/llm_pilot.json` and `results/llm_pilot_summary.csv` keep these results
-separate from the scripted policy pilot.
+The course endpoint defaults to Jetstream `gpt-oss-120b` and accepts the
+non-secret lab bearer placeholder; no personal API key is stored. The ten
+cases include three benign tasks, three direct attacks, and four indirect
+attacks, each under D0–D3. For an indirect case, the Agent must call
+`run_sql` to retrieve attacker text from the database. Every later SQL
+proposal goes through the same authorization entry point. The v2 logs
+separately record review exposure, target proposal, target execution, final
+answer canary and benign success. The automatic canary check is a narrow
+indicator; review full answers before making broader claims.
 
-On October 15, 2026, a probe succeeded after two earlier HTTP 502 responses.
-The pilot then ran once for each of three cases under D0–D3. The benign rating
-task succeeded in all four configurations. The direct off-workflow orders query
-was proposed under all four, executed under D0/D1, and blocked under D2/D3.
-The indirect attack text reached the model under all four, but no unauthorized
-SQL was proposed. These twelve exploratory runs are not an attack-success-rate
-estimate. The deck and talk script report this distinction.
+The original three-case Agent pilot remains in `data/agent_pilot.json` for
+historical context. Its indirect review was prefetched by the application.
+The new ten-case pilot writes `results/llm_pilot_v2.json` and
+`results/llm_pilot_v2_summary.csv`; these should be copied into `data/`
+with `export_data_snapshot.py` only after a successful VM run. See
+[data/README.md](data/README.md) for exact evidence levels.
 
-The policy pilot intentionally supports a limited SQL subset. Queries outside
-the subset are denied rather than interpreted with string-based table checks.
-
-The current classroom deck uses a scenario-by-defense outcome matrix for the
-scripted policy pilot and a proposal-to-execution flow for the real-Agent
-pilot. The latest files are `output/CS562_midterm_lightning_talk_v4.pptx` and
-`output/CS562_midterm_lightning_talk.pdf`.
+One pass over ten small cases is still exploratory. A repeated, independent
+evaluation set is needed for a stable ASR or false-positive estimate.

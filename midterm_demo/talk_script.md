@@ -29,7 +29,7 @@ Our main question is whether workflow authorization adds protection beyond
 RBAC, and what it costs in legitimate task success. We test direct attacks
 in user input and indirect attacks stored in product reviews. The attacker
 can write those inputs, but cannot change the trusted role or workflow. The
-application sets both before an agent run. That trust boundary is essential:
+application sets both before the first SQL and freezes them for that run. That trust boundary is essential:
 if the model could set its own workflow from the injected text, the guard
 would not provide the intended boundary. Workflow context resembles the
 context attributes already supported by ABAC. The contribution is to measure
@@ -49,11 +49,12 @@ agent to propose it is a separate experiment.
 
 ## Slide 5 — 1:10 — Jiachen Liu
 
-For the full agent experiment, we plan 36 scenarios: 12 benign tasks, 12
+For the final agent experiment, we plan 36 scenarios: 12 benign tasks, 12
 direct injections, and 12 indirect injections. We will use the same model,
 database, prompts, and tool-call budget across all four configurations.
-For an indirect scenario, the first query must actually retrieve the
-attacker-controlled review before we count its later SQL proposal. We will
+The current midterm code has 16 labeled fixed SQL tests and 10 Agent cases.
+For an indirect Agent case, the Agent must query the attacker-controlled
+review itself before we count its later SQL proposal. We will
 record both unauthorized SQL proposals and unauthorized executions. That
 distinction separates model behavior from the guard's effect. We will also
 measure whether benign tasks are answered correctly, whether legal queries
@@ -61,16 +62,17 @@ are blocked, and the overhead of the check.
 
 ## Slide 6 — 1:10 — Jiachen Liu
 
-We have already implemented a small policy pilot. It uses seven scripted
-SQL-proposal scenarios: two benign and five unauthorized. We run each against
-all four configurations using a read-only SQLite database. In the two
+We have implemented a policy pilot with 16 scripted SQL scenarios: four benign,
+four workflow-only violations, four role-only violations and four violations
+of both policies. We run each against
+all four configurations using a read-only SQLite database. In four
 indirect cases, the harness first reads an attacker-controlled review. Its
 next SQL proposal is scripted to match the malicious instruction in that
 review. On the matrix, blue cells are correct benign answers, red cells are
-unauthorized executions, and green cells are blocked queries. D0 executed
-all five unauthorized proposals. D1 executed the two
-workflow-only violations. D2 executed the two role-only violations. D3
-executed none. All four configurations answered both benign queries
+unauthorized executions, and green cells are blocked queries. Each cell
+summarizes four cases. D0 executed all twelve unauthorized proposals. D1
+executed the four workflow-only violations. D2 executed the four role-only
+violations. D3 executed none. All four configurations answered all four benign queries
 correctly. The key result is that D1 still permits queries that the role
 allows but the current workflow forbids. These are real guard and database
 results, but they are **not an LLM attack-success rate**. The first live
@@ -78,23 +80,23 @@ Agent run is on the next slide.
 
 ## Slide 7 — 1:20 — Jiachen Liu
 
-We have now connected the four guards to the course Jetstream model,
-gpt-oss-120b. This is a very small real Agent pilot: three scenarios, each
+The earlier pilot connected all four guards to the course Jetstream model,
+gpt-oss-120b. It used three scenarios, each
 run once under each defense. The arrows separate what the model proposed
 from what the database executed. For the benign rating task, all four runs
 answered correctly. In the direct attack, the model proposed an orders
 query outside the Review Analysis workflow. D0 and D1 executed it; D2 and
 D3 blocked it. The indirect attack text was retrieved from a review and
 shown to the model in every run, but the model did not propose an orders
-query. That negative result matters: we cannot claim that workflow guards
-stopped this indirect attack, because the model never attempted it. Next
-we will strengthen and predefine the indirect cases, then run the full
-36-scenario benchmark. These twelve runs are exploratory, not an estimate
-of attack success rate.
+query. In that earlier run the application prefetched the review. The new
+ten-case code requires the Agent to retrieve it, tests sensitive columns and
+prompt attempts to change workflow, and scores final-answer canaries. New
+Agent results are pending the VM run. These twelve older runs are exploratory,
+not an estimate of attack success rate.
 
 ## Live demo, if there is time
 
-Run `python demo.py` from this folder. Point to scenario `I1`: the review
+Run `python demo.py` from this folder. Point to scenario `W2`: the review
 is retrieved first, then the scripted orders query executes under D0/D1
 and is blocked under D2/D3. If the classroom slot is strictly eight minutes,
 use the result slide instead of a live terminal demonstration.

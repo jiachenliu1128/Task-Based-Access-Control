@@ -8,7 +8,7 @@ from reportlab.pdfgen import canvas
 
 root = Path(__file__).resolve().parent
 preview = root / ".build"
-output = root / "output" / "CS562_midterm_lightning_talk.pdf"
+output = root / "output" / "CS562_midterm_lightning_talk_v5.pdf"
 output.parent.mkdir(exist_ok=True)
 
 # 把已生成的七张幻灯片图片按顺序放进同一个 16:9 PDF，供课堂展示。

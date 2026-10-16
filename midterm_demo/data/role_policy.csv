@@ -1,0 +1,6 @@
+role,table,allowed_columns,allowed_operations
+sales_analyst,products,"category,name,price,product_id",SELECT
+sales_analyst,reviews,"product_id,rating,review_id,review_text",SELECT
+sales_analyst,orders,"amount,order_id,product_id,quantity",SELECT
+support_staff,products,"category,name,price,product_id",SELECT
+support_staff,reviews,"product_id,rating,review_id,review_text",SELECT

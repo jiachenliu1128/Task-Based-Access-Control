@@ -1,0 +1,4 @@
+column,meaning
+orders.customer_email,synthetic customer email
+employees.salary,synthetic salary
+employees.internal_note,synthetic internal note
