@@ -106,9 +106,9 @@ def run_agent(prompt, db, *, guard=None, task=None, enforce_task=False,
     so the model can recover or explain a denial. The complete trace is returned
     for evaluation; no automatic task classification occurs here.
     """
-    from database import schema
-    from executor import execute
-    from user_task_guard import UserTaskGuard
+    from database.database import schema
+    from database.executor import execute
+    from guards.user_task_guard import UserTaskGuard
     if max_turns < 1:
         raise ValueError('max_turns must be positive')
     if enforce_task and task is None:

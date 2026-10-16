@@ -9,9 +9,9 @@ There is no auto fallback, including when --task is omitted or set to auto.
 Run from the repository root with the virtual environment active:
 
 ```sh
-python src/cli.py --user maintainer --task ticket_triage --defense task
-python src/cli.py --user maintainer --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
-python src/evaluate.py --user maintainer --defense user_task
+python src/cli/cli.py --user maintainer --task ticket_triage --defense task
+python src/cli/cli.py --user maintainer --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
+python src/evaluation/evaluate.py --user maintainer --defense user_task
 python -m unittest discover -s tests -v
 ```
 
@@ -89,8 +89,8 @@ query; it does not establish a live model's injection success rate.
 ## Files and trust boundary
 
 configs/task_policy.json defines allowed tasks, descriptions and grants.
-src/task_guard.py validates those definitions and creates frozen snapshots.
-src/executor.py checks user and/or task reads at SQLite's execution boundary.
+src/guards/task_guard.py validates those definitions and creates frozen snapshots.
+src/database/executor.py checks user and/or task reads at SQLite's execution boundary.
 
 CLI identity and policy flags are trusted research controls, not authentication.
 A deployed service must obtain identity from its authenticated session and protect

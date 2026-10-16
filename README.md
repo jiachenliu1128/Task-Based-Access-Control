@@ -6,21 +6,26 @@ A minimal database agent: prompt → model-generated SQL → global safety check
 
 ```text
 src/
-  agent.py       # Jetstream model client
-  cli.py         # Interactive and single-prompt CLI
-  database.py    # Synthetic database setup and schema
-  executor.py    # Shared SQL restrictions and execution
-  evaluate.py    # Small end-to-end evaluation
-  user_guard.py  # User identity and role permissions
-  user_task_guard.py # Intersection of existing user and task guards
-  task_guard.py # Authorized tasks and locked session permissions
-configs/
-  user_policy.json # Users, roles, and column grants
-  task_policy.json # Allowed tasks and task column grants
-tests/          # Offline execution tests
-data/           # Generated database (ignored by Git)
-docs/           # Usage guide
-requirements.txt # Runtime dependencies
+  cli/
+    cli.py                 # Command-line entry point
+  agents/
+    agent.py               # Model calls and SQL tool loop
+  database/
+    database.py            # Seed data and schema discovery
+    executor.py            # SQL safety, guard checks, and execution
+  guards/
+    user_guard.py          # User permissions
+    task_guard.py          # Task permissions
+    user_task_guard.py     # Permission intersection
+  evaluation/
+    evaluate.py            # Small SQL correctness checks
+    run_leon_benchmark.py  # Leon scenarios across four defenses
+configs/                   # Policies
+benchmarks/                # Experiment fixtures
+tests/                    # Offline tests
+data/                     # Generated database
+docs/                     # Usage and design guides
+requirements.txt           # Third-party dependencies
 ```
 
 ## Quick start
@@ -31,14 +36,14 @@ Run from the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python src/cli.py --init-db  # First time only; refuses to replace an existing database
-python src/cli.py --task ticket_triage --user maintainer --prompt "How many open tickets are there?"
-python src/cli.py --task ticket_triage --user maintainer
+python src/cli/cli.py --init-db  # First time only; refuses to replace an existing database
+python src/cli/cli.py --task ticket_triage --user maintainer --prompt "How many open tickets are there?"
+python src/cli/cli.py --task ticket_triage --user maintainer
 ```
 
 ```sh
 python -m unittest discover -s tests -v
-python src/evaluate.py --user maintainer
+python src/evaluation/evaluate.py --user maintainer
 ```
 
 See [the usage guide](docs/basic-agent.md) for model settings and SQL restrictions.
@@ -51,7 +56,7 @@ Task selection is explicit through `--task` and stays locked for the session.
 Automatic classification code is retained but is not called by CLI or evaluation. To enforce both guards:
 
 ```sh
-python src/cli.py --task ticket_triage --user maintainer --defense user_task
+python src/cli/cli.py --task ticket_triage --user maintainer --defense user_task
 ```
 
 All four defense modes require `--user` and `--task`. See [the task guide](docs/task-guard.md).

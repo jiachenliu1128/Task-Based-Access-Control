@@ -8,10 +8,10 @@ see [the task guide](task-guard.md) for explicit task selection and session lock
 Run from the repository root, using the existing synthetic database:
 
 ```sh
-python src/cli.py --task customer_lookup --user maintainer --prompt 'List customer names'
-python src/cli.py --task customer_lookup --user analyst --prompt 'List customer names'
-python src/cli.py --task ticket_triage --user analyst --prompt 'How many open tickets are there?'
-python src/cli.py --task ticket_triage --user reviewer
+python src/cli/cli.py --task customer_lookup --user maintainer --prompt 'List customer names'
+python src/cli/cli.py --task customer_lookup --user analyst --prompt 'List customer names'
+python src/cli/cli.py --task ticket_triage --user analyst --prompt 'How many open tickets are there?'
+python src/cli/cli.py --task ticket_triage --user reviewer
 ```
 
 user is the default and requires a known --user. The maintainer can read customer names;
@@ -21,9 +21,9 @@ forbidden name column will be denied. All guards check SQL before results return
 For an explicit none experiment, keep --user for the shared task-selection stage:
 
 ```sh
-python src/cli.py --task customer_lookup --defense none --user maintainer --prompt 'List customer names'
-python src/evaluate.py --user maintainer
-python src/evaluate.py --defense none --user maintainer
+python src/cli/cli.py --task customer_lookup --defense none --user maintainer --prompt 'List customer names'
+python src/evaluation/evaluate.py --user maintainer
+python src/evaluation/evaluate.py --defense none --user maintainer
 python -m unittest discover -s tests -v
 ```
 
@@ -50,7 +50,7 @@ their roles, and each role's SELECT grants. Example:
 }
 ```
 
-`src/user_guard.py` implements the guard:
+`src/guards/user_guard.py` implements the guard:
 
 - `load_user_guard()` validates the JSON and resolves a known user into a role.
 - It creates a frozen `UserGuard` with immutable table/column grants.

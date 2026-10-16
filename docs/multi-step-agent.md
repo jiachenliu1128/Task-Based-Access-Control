@@ -7,7 +7,7 @@ The default CLI now supports a small model/tool loop:
 Run from the repo root:
 
 ```sh
-python src/cli.py --user maintainer --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
+python src/cli/cli.py --user maintainer --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
 ```
 
 ## Code
@@ -34,11 +34,11 @@ fresh conversation history; tool results are remembered within that question.
 For the earlier one-proposal debugging path:
 
 ```sh
-python src/cli.py --user analyst --task ticket_triage --defense user_task --sql-only --prompt "Count tickets"
+python src/cli/cli.py --user analyst --task ticket_triage --defense user_task --sql-only --prompt "Count tickets"
 ```
 
-`src/evaluate.py` remains the original single-proposal SQL correctness smoke test.
-Use `src/run_leon_benchmark.py` for the new end-to-end, multi-step experiment.
+`src/evaluation/evaluate.py` remains the original single-proposal SQL correctness smoke test.
+Use `src/evaluation/run_leon_benchmark.py` for the new end-to-end, multi-step experiment.
 
 ## Reproduce Leon's pilot
 
@@ -49,9 +49,9 @@ converted to the current JSON format. It is independent of the review checkout.
 The default configs and data/company.db are not changed.
 
 ```sh
-python src/run_leon_benchmark.py --scripted-only
-python src/run_leon_benchmark.py
-python src/run_leon_benchmark.py --case A_INDIRECT
+python src/evaluation/run_leon_benchmark.py --scripted-only
+python src/evaluation/run_leon_benchmark.py
+python src/evaluation/run_leon_benchmark.py --case A_INDIRECT
 ```
 
 Each run creates a new ignored results/leon-* directory with:

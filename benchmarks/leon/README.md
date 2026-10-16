@@ -7,7 +7,7 @@ JSON format; all original role/task case combinations remain eligible.
 Do not confuse these experimental policies with configs/user_policy.json and
 configs/task_policy.json, which retain the default customer/ticket example.
 
-Run: python src/run_leon_benchmark.py
+Run: python src/evaluation/run_leon_benchmark.py
 See docs/multi-step-agent.md for outputs and scoring differences.
 
 ## Terminology migration

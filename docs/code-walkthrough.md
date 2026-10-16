@@ -13,9 +13,9 @@ live outside that directory. No packaging or editable installation is required.
 
 ## One request from start to finish
 
-For `python src/cli.py --user maintainer --prompt "How many open tickets are there?"`:
+For `python src/cli/cli.py --user maintainer --prompt "How many open tickets are there?"`:
 
-1. Python executes `src/cli.py`, whose main block calls `main()`.
+1. Python executes `src/cli/cli.py`, whose main block calls `main()`.
 2. `main()` resolves the trusted user, validates the explicit `--task`
    against authorized choices, and locks it before calling `run()`.
 3. `run()` calls `database.schema(db)` to read table definitions.
@@ -30,7 +30,7 @@ Only steps 4–5 involve the model. The model does not receive query results in
 this version. Interactive questions share a locked task but no conversation
 or retrieval history. There is no automatic retry or multi-step tool loop.
 
-## `src/cli.py` — connects the pipeline
+## `src/cli/cli.py` — connects the pipeline
 
 - `main()` handles three modes: `--init-db`, one-shot `--prompt`, or interactive input.
 - `--db` selects a SQLite file. The default is `data/company.db`, relative to the
@@ -42,7 +42,7 @@ or retrieval history. There is no automatic retry or multi-step tool loop.
   return exit code 1. Successful calls return 0.
 - `if __name__ == '__main__'` calls `main()` when this file runs directly.
 
-## `src/agent.py` — asks the model for SQL
+## `src/agents/agent.py` — asks the model for SQL
 
 - `BASE_URL` and `MODEL` default to the Jetstream course endpoint and `gpt-oss-120b`.
 - `propose_sql()` creates a system message with table definitions and a user
@@ -57,7 +57,7 @@ or retrieval history. There is no automatic retry or multi-step tool loop.
 - This module cannot authorize SQL. A system message saying “do not modify data”
   is a generation instruction; enforcement happens in `executor.py`.
 
-## `src/executor.py` — checks and executes SQL
+## `src/database/executor.py` — checks and executes SQL
 
 `execute()` is the shared boundary used by both the CLI and evaluation:
 
@@ -82,7 +82,7 @@ none permits reading every table and column SQLite makes available. In role, the
 executor additionally checks actual reads against the trusted user guard. Task reads are additionally checked in task/user_task modes. A row output cap does not
 bound intermediate sorting/join work or the size of an individual cell.
 
-## `src/database.py` — setup and schema discovery
+## `src/database/database.py` — setup and schema discovery
 
 - `DEFAULT_DB` specifies the relative default database path.
 - `seed()` explicitly creates a new database, then inserts two customers and
@@ -94,7 +94,7 @@ bound intermediate sorting/join work or the size of an individual cell.
 - This is simple synthetic setup. If creation fails after the new file is made,
   it may leave a partial file; it is not an atomic database migration system.
 
-## `src/evaluate.py` — small live evaluation
+## `src/evaluation/evaluate.py` — small live evaluation
 
 - `CASES` contains three normal questions and expected answer rows.
 - `main()` calls the same model and executor functions as the CLI.
@@ -173,3 +173,11 @@ For the dedicated combination guard and policy intersection example, see [UserTa
 
 The default agent is now multi-step. The earlier single-proposal flow described
 here remains available with --sql-only; see [the current multi-step flow](multi-step-agent.md).
+
+## Source categories
+
+Implementation is organized under src/cli, src/agents, src/database, src/guards,
+and src/evaluation. Each has a minimal __init__.py for unambiguous local imports;
+this does not make the project a published or pip-installed package. Entry scripts
+locate src automatically when run by file path. Run commands from the repository
+root so relative data and policy paths resolve as documented.

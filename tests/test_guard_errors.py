@@ -7,12 +7,12 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout,redirect_stderr
 from unittest.mock import patch
-from cli import main
-from database import seed
-from executor import execute
-from user_guard import load_user_guard,UserAccessDenied
-from task_guard import load_tasks,TaskAccessDenied
-from user_task_guard import UserTaskGuard,UserTaskAccessDenied
+from cli.cli import main
+from database.database import seed
+from database.executor import execute
+from guards.user_guard import load_user_guard,UserAccessDenied
+from guards.task_guard import load_tasks,TaskAccessDenied
+from guards.user_task_guard import UserTaskGuard,UserTaskAccessDenied
 
 
 class GuardErrorTests(unittest.TestCase):
@@ -44,7 +44,7 @@ class GuardErrorTests(unittest.TestCase):
 
     def test_cli_prints_user_guard_label(self):
         argv=['cli.py','--db',str(self.db),'--user','analyst','--task','customer_lookup','--defense','user','--sql-only','--prompt','List names']
-        with patch('sys.argv',argv),patch('cli.propose_sql',return_value='SELECT name FROM customers'),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()) as errors:
+        with patch('sys.argv',argv),patch('cli.cli.propose_sql',return_value='SELECT name FROM customers'),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(main(),1)
             self.assertIn('Error: [UserGuard] user=analyst, role=analyst:',errors.getvalue())
 

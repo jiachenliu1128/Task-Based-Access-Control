@@ -16,9 +16,9 @@ From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python src/cli.py --init-db
-python src/cli.py --task ticket_triage --user maintainer --prompt 'How many open tickets are there?'
-python src/cli.py --task ticket_triage --user maintainer
+python src/cli/cli.py --init-db
+python src/cli/cli.py --task ticket_triage --user maintainer --prompt 'How many open tickets are there?'
+python src/cli/cli.py --task ticket_triage --user maintainer
 ```
 
 The database contains synthetic customers and tickets. Initialization refuses
@@ -27,7 +27,7 @@ Its table schemas are sent to the configured model service.
 
 ```sh
 python -m unittest discover -s tests -v
-python src/evaluate.py --user maintainer
+python src/evaluation/evaluate.py --user maintainer
 ```
 
 `evaluate.py` runs three normal prompts against the seeded database, prints JSON
@@ -45,7 +45,7 @@ checks end-to-end answers. Prompt instructions help generation; actual security
 checks happen in the executor.
 
 Implementation lives in `src/`. Run commands from the repository root;
-the default database path is `data/company.db`. Run the CLI directly with `python src/cli.py`; no project installation is needed.
+the default database path is `data/company.db`. Run the CLI directly with `python src/cli/cli.py`; no project installation is needed.
 
 For a file-by-file explanation, see [the code walkthrough](code-walkthrough.md).
 

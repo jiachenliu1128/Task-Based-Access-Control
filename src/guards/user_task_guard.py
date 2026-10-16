@@ -1,7 +1,7 @@
 """Compose the existing guards: a read must be allowed by BOTH, never either."""
 from dataclasses import dataclass
-from user_guard import UserGuard
-from task_guard import TaskGuard
+from guards.user_guard import UserGuard
+from guards.task_guard import TaskGuard
 
 
 class UserTaskAccessDenied(ValueError):

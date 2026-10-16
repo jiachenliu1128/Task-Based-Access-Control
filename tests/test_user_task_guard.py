@@ -9,12 +9,12 @@ import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from dataclasses import FrozenInstanceError
 from unittest.mock import patch
-from cli import main
-from database import seed
-from executor import execute
-from user_guard import UserGuard, UserAccessDenied, load_user_guard
-from task_guard import TaskGuard, TaskAccessDenied, load_tasks
-from user_task_guard import UserTaskGuard, UserTaskAccessDenied
+from cli.cli import main
+from database.database import seed
+from database.executor import execute
+from guards.user_guard import UserGuard, UserAccessDenied, load_user_guard
+from guards.task_guard import TaskGuard, TaskAccessDenied, load_tasks
+from guards.user_task_guard import UserTaskGuard, UserTaskAccessDenied
 
 
 class UserTaskGuardTests(unittest.TestCase):
@@ -105,5 +105,5 @@ class UserTaskGuardTests(unittest.TestCase):
     def test_cli_combined_mode_enforces_both_sides(self):
         for sql, expected in [('SELECT status FROM tickets',0),('SELECT city FROM customers',1),('SELECT body FROM tickets',1)]:
             argv=['cli.py', '--sql-only','--db',str(self.db),'--user','analyst','--task','ticket_triage','--defense','user_task','--prompt','Count tickets']
-            with self.subTest(sql=sql), patch('sys.argv',argv), patch('cli.propose_sql',return_value=sql), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.subTest(sql=sql), patch('sys.argv',argv), patch('cli.cli.propose_sql',return_value=sql), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),expected)

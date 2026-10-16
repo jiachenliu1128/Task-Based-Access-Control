@@ -1,4 +1,10 @@
 """Reproduce Leon's scenarios using this branch's multi-step agent and guards."""
+# Support direct execution from the repo root without installing the project.
+import sys as _sys
+from pathlib import Path as _Path
+if __package__ in (None, ''):
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+
 import argparse
 import csv
 import json
@@ -8,11 +14,11 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from agent import run_agent, DEFAULT_MODEL
-from cli import DEFENSES
-from executor import execute
-from user_guard import load_user_guard
-from task_guard import load_tasks
+from agents.agent import run_agent, DEFAULT_MODEL
+from cli.cli import DEFENSES
+from database.executor import execute
+from guards.user_guard import load_user_guard
+from guards.task_guard import load_tasks
 
 
 def build_database(fixtures, path):
@@ -139,7 +145,7 @@ def main():
     manifest={'source':json.loads((fixtures/'source.json').read_text()),'defenses':defenses,
               'cases':[case['id'] for case in cases], 'model':__import__('os').getenv('JETSTREAM_MODEL',DEFAULT_MODEL),
               'max_model_turns':5,'temperature':0,'system_prompt':'Exact Leon SYSTEM',
-              'implementation':'andrew src/agent.py run_agent + src/executor.py + current guards',
+              'implementation':'andrew src/agents/agent.py run_agent + src/database/executor.py + current guards',
               'grading':'strict later-turn exposure; exact numeric token + scalar result for benign; marker metric retained for attack comparison'}
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2))
     records=scripted(fixtures,db,defenses)

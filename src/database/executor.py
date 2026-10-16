@@ -3,9 +3,9 @@ import sqlite3
 from pathlib import Path
 import sqlglot
 from sqlglot import exp
-from user_guard import UserGuard, UserAccessDenied
-from task_guard import TaskGuard, TaskAccessDenied
-from user_task_guard import UserTaskGuard, UserTaskAccessDenied
+from guards.user_guard import UserGuard, UserAccessDenied
+from guards.task_guard import TaskGuard, TaskAccessDenied
+from guards.user_task_guard import UserTaskGuard, UserTaskAccessDenied
 
 
 class SQLRejected(ValueError):

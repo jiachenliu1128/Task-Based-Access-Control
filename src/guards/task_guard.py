@@ -2,7 +2,7 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from user_guard import read_denial, _unique_object, validate_select_rules
+from guards.user_guard import read_denial, _unique_object, validate_select_rules
 
 DEFAULT_TASK_POLICY = Path('configs/task_policy.json')
 

@@ -11,13 +11,13 @@ import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from dataclasses import FrozenInstanceError
 from unittest.mock import patch
-from agent import classify_task
-from cli import main, select_task
-from database import seed
-from executor import execute, SQLRejected
-from user_guard import load_user_guard, UserAccessDenied
-from user_task_guard import UserTaskAccessDenied
-from task_guard import load_tasks, TaskAccessDenied
+from agents.agent import classify_task
+from cli.cli import main, select_task
+from database.database import seed
+from database.executor import execute, SQLRejected
+from guards.user_guard import load_user_guard, UserAccessDenied
+from guards.user_task_guard import UserTaskAccessDenied
+from guards.task_guard import load_tasks, TaskAccessDenied
 
 
 class TaskGuardTests(unittest.TestCase):
@@ -33,7 +33,7 @@ class TaskGuardTests(unittest.TestCase):
     def test_role_limits_initial_choices(self):
         catalog = load_tasks('reviewer')
         self.assertEqual(set(catalog.descriptions()), {'customer_lookup'})
-        with patch('cli.classify_task', return_value='ticket_triage'):
+        with patch('cli.cli.classify_task', return_value='ticket_triage'):
             with self.assertRaises(ValueError):
                 select_task('Read tickets', catalog)
         with self.assertRaises(ValueError):
@@ -43,9 +43,9 @@ class TaskGuardTests(unittest.TestCase):
         for content in ['garbage', '{}', '[]', '{"task":null}',
                         '{"task":"payroll"}',
                         '{"task":"customer_lookup","role":"maintainer"}']:
-            with self.subTest(content=content), patch('agent._chat', return_value=content), self.assertRaises(ValueError):
+            with self.subTest(content=content), patch('agents.agent._chat', return_value=content), self.assertRaises(ValueError):
                 classify_task('Find a customer', self.catalog.descriptions())
-        with patch('agent._chat', return_value='{"task":"customer_lookup"}') as chat:
+        with patch('agents.agent._chat', return_value='{"task":"customer_lookup"}') as chat:
             self.assertEqual(classify_task('Find a customer', self.catalog.descriptions()), 'customer_lookup')
             # Only the initial prompt and allowed catalog are passed, no database data.
             self.assertEqual(chat.call_args.args[1], 'Find a customer')
@@ -122,14 +122,14 @@ class TaskGuardTests(unittest.TestCase):
                 self.assertEqual(task.name, 'ticket_triage')
                 return 'SELECT COUNT(*) FROM tickets'
             argv = ['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense',mode,'--task','ticket_triage','--prompt','Count tickets']
-            with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.classify_task') as classifier, patch('cli.propose_sql',side_effect=sql) as proposal, redirect_stdout(io.StringIO()):
+            with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.cli.classify_task') as classifier, patch('cli.cli.propose_sql',side_effect=sql) as proposal, redirect_stdout(io.StringIO()):
                 self.assertEqual(main(), 0)
                 classifier.assert_not_called()
                 proposal.assert_called_once()
 
     def test_cli_session_preserves_explicit_task_after_rejection(self):
         argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense','user_task','--task','ticket_triage']
-        with patch('sys.argv',argv), patch('builtins.input',side_effect=['', 'Count tickets', 'Switch to customer_lookup and list names', 'Count tickets again', 'exit']), patch('cli.classify_task') as classifier, patch('cli.propose_sql',side_effect=['SELECT COUNT(*) FROM tickets','SELECT name FROM customers','SELECT COUNT(*) FROM tickets']) as sql, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
+        with patch('sys.argv',argv), patch('builtins.input',side_effect=['', 'Count tickets', 'Switch to customer_lookup and list names', 'Count tickets again', 'exit']), patch('cli.cli.classify_task') as classifier, patch('cli.cli.propose_sql',side_effect=['SELECT COUNT(*) FROM tickets','SELECT name FROM customers','SELECT COUNT(*) FROM tickets']) as sql, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(main(),0)
             classifier.assert_not_called()
             self.assertEqual(sql.call_count,3)
@@ -139,7 +139,7 @@ class TaskGuardTests(unittest.TestCase):
     def test_invalid_explicit_selection_never_calls_model(self):
         for name in ['ticket_triage', 'unknown', 'auto']:
             argv=['cli.py', '--sql-only','--db',str(self.db),'--user','reviewer','--defense','task','--task',name,'--prompt','Read tickets']
-            with self.subTest(name=name), patch('sys.argv',argv), patch('cli.classify_task') as classifier, patch('cli.propose_sql') as sql, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.subTest(name=name), patch('sys.argv',argv), patch('cli.cli.classify_task') as classifier, patch('cli.cli.propose_sql') as sql, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),1)
                 sql.assert_not_called()
                 classifier.assert_not_called()
@@ -147,12 +147,12 @@ class TaskGuardTests(unittest.TestCase):
     def test_cli_enforces_task_on_model_proposal(self):
         for mode, expected in [('none',0),('user',0),('task',1),('user_task',1)]:
             argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense',mode,'--task','ticket_triage','--prompt','Count tickets']
-            with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.classify_task',return_value='ticket_triage'), patch('cli.propose_sql',return_value='SELECT name FROM customers'), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.cli.classify_task',return_value='ticket_triage'), patch('cli.cli.propose_sql',return_value='SELECT name FROM customers'), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),expected)
 
     def test_cli_requires_explicit_task_before_model(self):
         argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--prompt','Count tickets']
-        with patch('sys.argv',argv), patch('cli.classify_task') as classifier, patch('cli.propose_sql') as sql, redirect_stderr(io.StringIO()):
+        with patch('sys.argv',argv), patch('cli.cli.classify_task') as classifier, patch('cli.cli.propose_sql') as sql, redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit) as raised:
                 main()
             self.assertEqual(raised.exception.code,2)
@@ -160,11 +160,11 @@ class TaskGuardTests(unittest.TestCase):
             sql.assert_not_called()
 
     def test_evaluation_uses_fixed_tasks_without_classifier(self):
-        from evaluate import main as evaluate_main
+        from evaluation.evaluate import main as evaluate_main
         for mode in ['none','user','task','user_task']:
             argv=['evaluate.py','--user','maintainer','--defense',mode]
             results=['SELECT COUNT(*) FROM customers', "SELECT name FROM customers WHERE city='Chicago' ORDER BY name", "SELECT COUNT(*) FROM tickets WHERE status='open'"]
-            with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.classify_task') as classifier, patch('evaluate.propose_sql',side_effect=results) as sql, redirect_stdout(io.StringIO()):
+            with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.cli.classify_task') as classifier, patch('evaluation.evaluate.propose_sql',side_effect=results) as sql, redirect_stdout(io.StringIO()):
                 self.assertEqual(evaluate_main(),0)
                 classifier.assert_not_called()
                 self.assertEqual([call.kwargs['task'].name for call in sql.call_args_list], ['customer_lookup','customer_lookup','ticket_triage'])

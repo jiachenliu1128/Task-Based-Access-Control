@@ -6,8 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 import tempfile
 import unittest
-from database import seed
-from executor import execute, SQLRejected
+from database.database import seed
+from database.executor import execute, SQLRejected
 
 
 class ExecutorTests(unittest.TestCase):

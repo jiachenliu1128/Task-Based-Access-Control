@@ -50,7 +50,7 @@ as denied access in the evaluation.
 
 ## Implementation and reuse
 
-`src/user_task_guard.py` introduces:
+`src/guards/user_task_guard.py` introduces:
 
 - frozen UserTaskGuard(user_guard, task_guard), requiring both inputs;
 - denial_for_read(), delegating to the existing two checks and rejecting if either
@@ -58,7 +58,7 @@ as denied access in the evaluation.
 - grants, a derived immutable view of common tables and common columns;
 - UserTaskAccessDenied, the combined authorization error.
 
-`src/executor.py` preserves its existing interface. Passing both guard=user and
+`src/database/executor.py` preserves its existing interface. Passing both guard=user and
 task_guard=task automatically constructs UserTaskGuard, so the current
 CLI and evaluator both use it without duplicate integration logic. Direct calls
 can also pass guard=UserTaskGuard(user, task). Do not additionally supply
@@ -86,7 +86,7 @@ No tables, stored rows, identities, or tasks were added or removed.
 ## Try it
 
 ```sh
-python src/cli.py --user analyst --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
+python src/cli/cli.py --user analyst --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
 python -m unittest discover -s tests -v
 ```
 

@@ -1,14 +1,20 @@
 """Prompt → explicit task selection → SQL → enabled guards → SQLite results."""
+# Support direct execution from the repo root without installing the project.
+import sys as _sys
+from pathlib import Path as _Path
+if __package__ in (None, ''):
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+
 import argparse
 import json
 import sqlite3
 import sys
 from pathlib import Path
-from agent import classify_task, propose_sql, run_agent
-from database import DEFAULT_DB, schema, seed
-from executor import execute, SQLRejected
-from user_guard import DEFAULT_POLICY, load_user_guard
-from task_guard import DEFAULT_TASK_POLICY, load_tasks
+from agents.agent import classify_task, propose_sql, run_agent
+from database.database import DEFAULT_DB, schema, seed
+from database.executor import execute, SQLRejected
+from guards.user_guard import DEFAULT_POLICY, load_user_guard
+from guards.task_guard import DEFAULT_TASK_POLICY, load_tasks
 
 DEFENSES = ['none', 'user', 'task', 'user_task']
 
