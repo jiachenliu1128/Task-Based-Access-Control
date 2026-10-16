@@ -47,6 +47,8 @@ write_csv("policy_scenarios.csv", list(policy_cases[0]), policy_cases)
 agent_cases = []
 for case in jetstream_agent.CASES:
     item = dict(case)
+    item["role_source"] = "admin_assignment"
+    item["workflow_source"] = "manual_before_run"
     item["answer_markers"] = json.dumps(item.get("answer_markers", []))
     for config, expected in zip(demo.CONFIGS, demo.EXPECTED_BY_VIOLATION[case["violation"]]):
         item[f"expected_{config}"] = expected
@@ -56,6 +58,9 @@ write_csv("agent_scenarios.csv", agent_fields, agent_cases)
 write_csv("sensitive_columns.csv", ["column", "meaning"],
           [{"column": column, "meaning": meaning}
            for column, meaning in demo.SENSITIVE_COLUMNS.items()])
+write_csv("admin_user_roles.csv", ["user_id", "admin_assigned_role"],
+          [{"user_id": user_id, "admin_assigned_role": role}
+           for user_id, role in demo.ADMIN_ASSIGNED_ROLES.items()])
 for filename, policies, operations, key in [
     ("role_policy.csv", demo.ROLE, demo.ROLE_OPERATIONS, "role"),
     ("workflow_policy.csv", demo.WORKFLOW, demo.WORKFLOW_OPERATIONS, "workflow"),

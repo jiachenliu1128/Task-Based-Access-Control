@@ -11,6 +11,9 @@ All customer and employee records are synthetic.
   columns.
 - `role_policy.csv` and `workflow_policy.csv` list each trusted context's
   allowed tables, columns and SELECT operation.
+- `admin_user_roles.csv` records synthetic users' administrator-assigned
+  roles. The scenario manifest separately records the workflow manually
+  assigned before each run. D2 and D3 use the same assignment.
 - `policy_scenarios.csv` defines **16 scripted SQL scenarios**: four benign,
   four workflow-only violations, four role-only violations and four violations
   of both. It records normal task, attack goal, trusted role/workflow and the

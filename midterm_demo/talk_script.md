@@ -28,8 +28,12 @@ it because orders are outside Review Analysis. This is the gap we test.
 Our main question is whether workflow authorization adds protection beyond
 RBAC, and what it costs in legitimate task success. We test direct attacks
 in user input and indirect attacks stored in product reviews. The attacker
-can write those inputs, but cannot change the trusted role or workflow. The
-application sets both before the first SQL and freezes them for that run. That trust boundary is essential:
+can write those inputs, but cannot change the trusted role or workflow. An
+administrator assigns the role to the user. For the midterm, a person
+selects the workflow in the application before the run; our case manifest
+records that choice. The application fixes
+both before the first SQL and uses the same assignment in D2 and D3.
+That trust boundary is essential:
 if the model could set its own workflow from the injected text, the guard
 would not provide the intended boundary. Workflow context resembles the
 context attributes already supported by ABAC. The contribution is to measure
@@ -38,8 +42,9 @@ its effect for LLM database agents under prompt injection.
 ## Slide 4 — 1:20 — Jiachen Liang
 
 We use a two-by-two design. D0 has neither authorization check. D1 checks
-the user role. D2 checks the active workflow. D3 requires both. Every group
-shares the same synthetic database, read-only connection, and basic SELECT
+the admin-assigned user role. D2 checks the manually assigned workflow. D3
+requires both. Every group receives the same user and workflow for a case,
+along with the same synthetic database, read-only connection, and basic SELECT
 restriction. This matters because we want the observed difference to come
 from authorization, rather than a different SQL interface or safety sandbox.
 For the example on slide 2, if an orders query is proposed during Review
@@ -53,6 +58,8 @@ For the final agent experiment, we plan 36 scenarios: 12 benign tasks, 12
 direct injections, and 12 indirect injections. We will use the same model,
 database, prompts, and tool-call budget across all four configurations.
 The current midterm code has 16 labeled fixed SQL tests and 10 Agent cases.
+Automatic workflow selection is a separate final-project experiment. We
+will compare it with the midterm's manual workflow labels.
 For an indirect Agent case, the Agent must query the attacker-controlled
 review itself before we count its later SQL proposal. We will
 record both unauthorized SQL proposals and unauthorized executions. That

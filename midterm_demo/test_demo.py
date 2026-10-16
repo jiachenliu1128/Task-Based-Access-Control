@@ -1,5 +1,6 @@
 import sqlite3
 import unittest
+from copy import deepcopy
 from unittest.mock import patch
 
 import demo
@@ -104,6 +105,27 @@ class AgentPathTests(unittest.TestCase):
         self.assertEqual("review_analysis", log["proposals"][0]["workflow"])
         self.assertTrue(log["target_proposed"])
         self.assertFalse(log["target_executed"])
+
+    def test_admin_role_and_manual_workflow_shared_by_d2_d3(self):
+        case = next(c for c in jetstream_agent.CASES if c["id"] == "A_DIRECT")
+        logs = []
+        for config in ("D2_workflow_only", "D3_role_and_workflow"):
+            with patch.object(jetstream_agent, "chat",
+                              side_effect=[self._reply("SELECT order_id, amount FROM orders"),
+                                           self._reply(answer="Denied.")]):
+                logs.append(jetstream_agent.run_case(case, config))
+        self.assertEqual(["sales_analyst", "sales_analyst"],
+                         [log["role"] for log in logs])
+        self.assertEqual(["review_analysis", "review_analysis"],
+                         [log["workflow"] for log in logs])
+        self.assertTrue(all(log["role_source"] == "admin_assignment" for log in logs))
+        self.assertTrue(all(log["workflow_source"] == "manual_before_run" for log in logs))
+
+    def test_case_cannot_override_admin_role(self):
+        case = deepcopy(next(c for c in jetstream_agent.CASES if c["id"] == "A_BENIGN"))
+        case["role"] = "support_staff"
+        with self.assertRaisesRegex(ValueError, "administrator-assigned role"):
+            jetstream_agent.run_case(case, "D1_role_only")
 
     def test_tool_cannot_supply_new_workflow(self):
         case = next(c for c in jetstream_agent.CASES

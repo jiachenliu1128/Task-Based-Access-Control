@@ -40,6 +40,11 @@ ROLE = {
 }
 # 本阶段只有读取操作；两套策略仍显式声明 SELECT，便于核查策略范围。
 ROLE_OPERATIONS = {role: frozenset({"SELECT"}) for role in ROLE}
+# 合成用户的角色由管理员预先分配；用户 prompt 不能声明或修改角色。
+ADMIN_ASSIGNED_ROLES = {
+    "user_sales": "sales_analyst",
+    "user_support": "support_staff",
+}
 
 WORKFLOW = {
     "review_analysis": {

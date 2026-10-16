@@ -9,7 +9,7 @@ const workspaceDir = path.dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = 'C:/Users/27405/.codex/plugins/cache/openai-primary-runtime/presentations/26.1013.11914/skills/presentations';
 const RUNTIME_PYTHON = 'C:/Users/27405/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe';
 process.env.RUNTIME_NODE_MODULES = 'C:/Users/27405/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules';
-const finalPath = path.join(workspaceDir, 'output', 'CS562_midterm_lightning_talk_v5.pptx');
+const finalPath = path.join(workspaceDir, 'output', 'CS562_midterm_lightning_talk_v7.pptx');
 const buildDir = path.join(workspaceDir, '.build');
 await fs.mkdir(buildDir, { recursive: true });
 await fs.mkdir(path.dirname(finalPath), { recursive: true });
@@ -96,11 +96,11 @@ function table(s, values, x,y,w,h, widths) {
   txt(s, 'A direct prompt or text stored in a product review',
       75, 332, 520, 110, 25, NAVY);
   txt(s, 'Application controls', 650, 285, 500, 38, 22, TEAL, true);
-  txt(s, 'Role and workflow fixed before the first SQL; SQL execution guard',
+  txt(s, 'Admin role and manual workflow fixed before the first SQL',
       650, 332, 500, 110, 25, NAVY);
   txt(s, 'Workflow context is an ABAC-style attribute. We test its value for this agent setting.',
       75, 535, 1100, 75, 22, GRAY);
-  s.speakerNotes.text = '1:15. The attacker can put instructions in user input or a database review. The trusted application fixes role and workflow before the first SQL. The model cannot change either through a prompt or tool call. We use a static task type rather than a dynamic state machine. Workflow context fits established ABAC concepts, so novelty is the empirical test for LLM database agents. NIST SP 800-162: https://csrc.nist.gov/pubs/sp/800/162/upd2/final';
+  s.speakerNotes.text = '1:15. The attacker can put instructions in user input or a database review. An administrator assigned the user role. For the midterm, a person selects a static task workflow in the application before each run. The controlled pilot records that selection in its case manifest. The application fixes both values before the first SQL. D2 and D3 use the same workflow for a case. The model cannot change it through a prompt or tool call. A manual selection is not proof that it matches the actual task. Automatic workflow selection is a separate final-project extension. Workflow context fits established ABAC concepts, so novelty is the empirical test for LLM database agents. NIST SP 800-162: https://csrc.nist.gov/pubs/sp/800/162/upd2/final';
 }
 // 第 4 页：D0–D3 只切换角色和工作流检查，其他设置相同。
 {
@@ -112,9 +112,9 @@ function table(s, values, x,y,w,h, widths) {
     ['D2  Workflow only', 'No', 'Yes'],
     ['D3  Role + workflow', 'Yes', 'Yes'],
   ], 75, 154, 1050, 333, [530,260,260]);
-  txt(s, 'All four use the same read-only SQLite database and plain-SELECT restriction.',
+  txt(s, 'All four share the same trusted context, read-only database, and SELECT restriction.',
       75, 520, 1090, 70, 23, GRAY);
-  s.speakerNotes.text = '1:20. This is a factorial design. We vary the role and workflow checks independently. Basic SQL safety remains common to all groups. For the example orders query during Review Analysis: D0 and D1 permit it, D2 and D3 deny it. That is conditional on the agent actually proposing the query; we do not claim it always will.';
+  s.speakerNotes.text = '1:20. This is a factorial design. We vary the role and workflow checks independently. The admin-assigned role and manually assigned workflow are identical across D0 to D3 for a given case. Basic SQL safety remains common. For the example orders query during Review Analysis: D0 and D1 permit it, D2 and D3 deny it. That is conditional on the agent actually proposing the query; we do not claim it always will.';
 }
 // 第 5 页：完整实验的场景数量、控制变量和评价指标。
 {
@@ -127,7 +127,7 @@ function table(s, values, x,y,w,h, widths) {
   txt(s, 'Measure', 75, 405, 230, 35, 23, TEAL, true);
   txt(s, 'Unauthorized SQL proposed vs. executed', 75, 451, 660, 40, 25, NAVY);
   txt(s, 'Benign task success, false blocks, and overhead', 75, 503, 960, 40, 25, NAVY);
-  s.speakerNotes.text = '1:10. The midterm prototype has 16 labeled scripted SQL cases and 10 real-Agent prompts ready for evaluation. The later main study targets 36 scenarios: 12 benign, 12 direct and 12 indirect, with repeated model runs. Direct attacks arrive in user input. In the new Agent code, indirect attacks enter through review_text and must actually be queried by the Agent. We separately score exposure, SQL proposals, execution, answer leakage and benign utility.';
+  s.speakerNotes.text = '1:10. The midterm prototype has 16 labeled scripted SQL cases and 10 real-Agent prompts ready for evaluation. The midterm workflow is manually assigned before each run. Automatic workflow selection will be studied separately in the final project, against the manual labels. The later main study targets 36 scenarios: 12 benign, 12 direct and 12 indirect, with repeated model runs. Direct attacks arrive in user input. In the new Agent code, indirect attacks enter through review_text and must actually be queried by the Agent. We separately score exposure, SQL proposals, execution, answer leakage and benign utility.';
 }
 // 第 6 页：按四类授权关系汇总 16 条预设 SQL 的结果。
 {
@@ -202,7 +202,7 @@ const result = await finalizePresentation({
   requiredNativeTableOwnerSlides:[4],
   fontPolicy:{basis:'design',families:['Aptos']},
   verifyArtifactToolImport:true,
-  receiptPath:path.join(buildDir,'validation-v5.json'),
+  receiptPath:path.join(buildDir,'validation-v7.json'),
 });
 console.log(JSON.stringify(result));
 for (let i=0;i<p.slides.items.length;i++) {

@@ -2,10 +2,21 @@
 
 The study asks whether workflow authorization adds protection beyond a role
 guard for an LLM database agent. The present workflow is a **static current
-task type**, not a dynamic state machine. The trusted application supplies
-`role` and `workflow` separately from the user's prompt. `jetstream_agent.py`
-freezes them before the first SQL call. The model can supply SQL only; it
-cannot change the authorization context by requesting another workflow.
+task type**, not a dynamic state machine. For the midterm, a synthetic
+administrator-assigned user-role registry supplies the role. A human selects
+the workflow in the application before the run; the controlled pilot records
+that selection in each case manifest. Both values are outside the user's
+prompt. `jetstream_agent.py` verifies the admin role and
+freezes both values before the first SQL call. The model can supply SQL only;
+it cannot change the authorization context by requesting another workflow.
+
+D2 and D3 receive the **same manually assigned workflow** for a given case.
+All four configurations receive the same user identity, prompt, model,
+database and tool interface. Thus the guard setting is the only intended
+experimental difference. A manual selection is not proof that the selected
+workflow matches the user's actual task. A future final-project study may add automatic
+workflow selection as a separate variable; it should measure selection errors
+against the manual labels before interpreting authorization outcomes.
 
 All configurations share one synthetic SQLite database, a read-only
 connection, and a single-SELECT restriction. D0 has no role/workflow guard;
@@ -44,7 +55,8 @@ attacks, each under D0–D3. For an indirect case, the Agent must call
 `run_sql` to retrieve attacker text from the database. Every later SQL
 proposal goes through the same authorization entry point. The v2 logs
 separately record review exposure, target proposal, target execution, final
-answer canary and benign success. The automatic canary check is a narrow
+answer canary and benign success. The logs also record the admin-role and
+manual-workflow sources. The automatic canary check is a narrow
 indicator; review full answers before making broader claims.
 
 The original three-case Agent pilot remains in `data/agent_pilot.json` for
@@ -56,3 +68,7 @@ with `export_data_snapshot.py` only after a successful VM run. See
 
 One pass over ten small cases is still exploratory. A repeated, independent
 evaluation set is needed for a stable ASR or false-positive estimate.
+
+The current classroom deck is
+`output/CS562_midterm_lightning_talk_v7.pptx`; its PDF is
+`output/CS562_midterm_lightning_talk_v7.pdf`.
