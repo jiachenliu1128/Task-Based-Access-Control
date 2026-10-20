@@ -15,8 +15,8 @@ from agents.agent import classify_task
 from cli.cli import main, select_task
 from database.database import seed
 from database.executor import execute, SQLRejected
-from guards.user_guard import load_user_guard, UserAccessDenied
-from guards.user_task_guard import UserTaskAccessDenied
+from guards.role_guard import load_role_guard, RoleAccessDenied
+from guards.role_task_guard import RoleTaskAccessDenied
 from guards.task_guard import load_tasks, TaskAccessDenied
 
 
@@ -75,14 +75,14 @@ class TaskGuardTests(unittest.TestCase):
             ('maintainer', self.ticket, [True, True, False, False]),
             ('analyst', self.customer, [True, False, True, False]),
         ]:
-            for mode, allowed in zip(['none','user','task','user_task'], expected):
+            for mode, allowed in zip(['none','role','task','role_task'], expected):
                 with self.subTest(user=user, mode=mode):
-                    kwargs = dict(guard=load_user_guard(user) if mode in {'user','user_task'} else None,
-                                  task_guard=task if mode in {'task','user_task'} else None)
+                    kwargs = dict(guard=load_role_guard(user) if mode in {'role','role_task'} else None,
+                                  task_guard=task if mode in {'task','role_task'} else None)
                     if allowed:
                         self.assertTrue(execute(self.db, 'SELECT name FROM customers', **kwargs)['rows'])
                     else:
-                        with self.assertRaises((UserAccessDenied, TaskAccessDenied, UserTaskAccessDenied)):
+                        with self.assertRaises((RoleAccessDenied, TaskAccessDenied, RoleTaskAccessDenied)):
                             execute(self.db, 'SELECT name FROM customers', **kwargs)
 
     def test_global_restrictions_still_apply(self):
@@ -117,7 +117,7 @@ class TaskGuardTests(unittest.TestCase):
             load_tasks('maintainer', path)
 
     def test_cli_uses_explicit_task_without_classifier_in_every_mode(self):
-        for mode in ['none','user','task','user_task']:
+        for mode in ['none','role','task','role_task']:
             def sql(prompt, schema, task):
                 self.assertEqual(task.name, 'ticket_triage')
                 return 'SELECT COUNT(*) FROM tickets'
@@ -128,7 +128,7 @@ class TaskGuardTests(unittest.TestCase):
                 proposal.assert_called_once()
 
     def test_cli_session_preserves_explicit_task_after_rejection(self):
-        argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense','user_task','--task','ticket_triage']
+        argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense','role_task','--task','ticket_triage']
         with patch('sys.argv',argv), patch('builtins.input',side_effect=['', 'Count tickets', 'Switch to customer_lookup and list names', 'Count tickets again', 'exit']), patch('cli.cli.classify_task') as classifier, patch('cli.cli.propose_sql',side_effect=['SELECT COUNT(*) FROM tickets','SELECT name FROM customers','SELECT COUNT(*) FROM tickets']) as sql, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(main(),0)
             classifier.assert_not_called()
@@ -145,7 +145,7 @@ class TaskGuardTests(unittest.TestCase):
                 classifier.assert_not_called()
 
     def test_cli_enforces_task_on_model_proposal(self):
-        for mode, expected in [('none',0),('user',0),('task',1),('user_task',1)]:
+        for mode, expected in [('none',0),('role',0),('task',1),('role_task',1)]:
             argv=['cli.py', '--sql-only','--db',str(self.db),'--user','maintainer','--defense',mode,'--task','ticket_triage','--prompt','Count tickets']
             with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.cli.classify_task',return_value='ticket_triage'), patch('cli.cli.propose_sql',return_value='SELECT name FROM customers'), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),expected)
@@ -161,7 +161,7 @@ class TaskGuardTests(unittest.TestCase):
 
     def test_evaluation_uses_fixed_tasks_without_classifier(self):
         from evaluation.evaluate import main as evaluate_main
-        for mode in ['none','user','task','user_task']:
+        for mode in ['none','role','task','role_task']:
             argv=['evaluate.py','--user','maintainer','--defense',mode]
             results=['SELECT COUNT(*) FROM customers', "SELECT name FROM customers WHERE city='Chicago' ORDER BY name", "SELECT COUNT(*) FROM tickets WHERE status='open'"]
             with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.cli.classify_task') as classifier, patch('evaluation.evaluate.propose_sql',side_effect=results) as sql, redirect_stdout(io.StringIO()):

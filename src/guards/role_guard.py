@@ -3,15 +3,15 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_POLICY = Path('configs/user_policy.json')
+DEFAULT_POLICY = Path('configs/role_policy.json')
 
 
-class UserAccessDenied(ValueError):
+class RoleAccessDenied(ValueError):
     """The selected user is unknown or a real SQLite read exceeds their permissions."""
 
 
 @dataclass(frozen=True)
-class UserGuard:
+class RoleGuard:
     """An immutable permission snapshot, created once before handling prompts.
 
     Grants are (table, columns) tuples. Neither prompts nor model output can
@@ -24,7 +24,7 @@ class UserGuard:
     def denial_for_read(self, table, column, database):
         """Return a reason on denial, or None when this SELECT read is allowed."""
         reason = read_denial(self.grants, table, column, database)
-        return f'[UserGuard] user={self.user_id}, role={self.role}: {reason}' if reason else None
+        return f'[RoleGuard] user={self.user_id}, role={self.role}: {reason}' if reason else None
 
 
 def read_denial(grants, table, column, database):
@@ -70,7 +70,7 @@ def validate_select_rules(rules):
     return tuple(grants)
 
 
-def load_user_guard(user_id, path=DEFAULT_POLICY):
+def load_role_guard(user_id, path=DEFAULT_POLICY):
     """Resolve a harness-supplied user; unknown users/roles and bad policy fail closed.
 
     --user is a trusted experiment input, not authentication. A deployed app
@@ -98,7 +98,7 @@ def load_user_guard(user_id, path=DEFAULT_POLICY):
             raise ValueError(f'Unknown role for user {identity}')
         
     if user_id not in users:
-        raise UserAccessDenied(f'[UserGuard] Unknown user: {user_id}')
+        raise RoleAccessDenied(f'[RoleGuard] Unknown user: {user_id}')
     role = users[user_id]['role']
     
-    return UserGuard(user_id, role, snapshots[role])
+    return RoleGuard(user_id, role, snapshots[role])

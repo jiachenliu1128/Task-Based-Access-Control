@@ -1,6 +1,0 @@
-{
-  "repository": "jiachenliu1128/Workflow-Based-Access-Control",
-  "branch": "Leon",
-  "commit": "bd25858e0846d2615abefebf9e9db869a0c49d8d",
-  "note": "Exact CSV data, prompts, tools, scenarios and grants. Role-to-workflow eligibility includes all Leon case combinations; main configs are unchanged."
-}

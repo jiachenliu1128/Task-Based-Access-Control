@@ -3,9 +3,9 @@ import sqlite3
 from pathlib import Path
 import sqlglot
 from sqlglot import exp
-from guards.user_guard import UserGuard, UserAccessDenied
+from guards.role_guard import RoleGuard, RoleAccessDenied
 from guards.task_guard import TaskGuard, TaskAccessDenied
-from guards.user_task_guard import UserTaskGuard, UserTaskAccessDenied
+from guards.role_task_guard import RoleTaskGuard, RoleTaskAccessDenied
 
 
 class SQLRejected(ValueError):
@@ -13,7 +13,7 @@ class SQLRejected(ValueError):
     pass
 
 
-def execute(path, sql, row_limit=100, *, guard: UserGuard | UserTaskGuard | None = None,
+def execute(path, sql, row_limit=100, *, guard: RoleGuard | RoleTaskGuard | None = None,
             task_guard: TaskGuard | None = None, read_log=None):
     """Validate one SQL proposal and return columns, bounded rows, and truncation status.
 
@@ -23,12 +23,12 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | UserTaskGuard | None
     """
     # Preserve the existing execute(..., guard=user, task_guard=task) API.
     # Both the CLI and evaluation use it; route it through the dedicated composer.
-    if isinstance(guard, UserTaskGuard) and task_guard is not None:
+    if isinstance(guard, RoleTaskGuard) and task_guard is not None:
         raise ValueError('Pass either a combined guard or separate guards, not both')
     if guard is not None and task_guard is not None:
-        guard = UserTaskGuard(guard, task_guard)
+        guard = RoleTaskGuard(guard, task_guard)
         task_guard = None
-    user_error = UserTaskAccessDenied if isinstance(guard, UserTaskGuard) else UserAccessDenied
+    user_error = RoleTaskAccessDenied if isinstance(guard, RoleTaskGuard) else RoleAccessDenied
 
     # 1. Parse SQL into an abstract syntax tree (AST), not a keyword substring check.
     try:
@@ -54,7 +54,7 @@ def execute(path, sql, row_limit=100, *, guard: UserGuard | UserTaskGuard | None
         # 3. SQLite calls this authorizer while preparing the actual statement.
         # Return SQLITE_DENY for every action not explicitly permitted.
         denial = None
-        denial_error = UserAccessDenied
+        denial_error = RoleAccessDenied
         def authorize(action, first, second, database, source):
             nonlocal denial, denial_error
             # SQLite reports actual table/column reads, including expressions,

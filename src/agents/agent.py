@@ -108,12 +108,12 @@ def run_agent(prompt, db, *, guard=None, task=None, enforce_task=False,
     """
     from database.database import schema
     from database.executor import execute
-    from guards.user_task_guard import UserTaskGuard
+    from guards.role_task_guard import RoleTaskGuard
     if max_turns < 1:
         raise ValueError('max_turns must be positive')
     if enforce_task and task is None:
         raise ValueError('Task enforcement requires an explicit task')
-    active_guard = UserTaskGuard(guard, task) if guard is not None and enforce_task else guard
+    active_guard = RoleTaskGuard(guard, task) if guard is not None and enforce_task else guard
     active_task = task if enforce_task and guard is None else None
     if system_prompt is None:
         system_prompt = (

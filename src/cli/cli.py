@@ -13,10 +13,10 @@ from pathlib import Path
 from agents.agent import classify_task, propose_sql, run_agent
 from database.database import DEFAULT_DB, schema, seed
 from database.executor import execute, SQLRejected
-from guards.user_guard import DEFAULT_POLICY, load_user_guard
+from guards.role_guard import DEFAULT_POLICY, load_role_guard
 from guards.task_guard import DEFAULT_TASK_POLICY, load_tasks
 
-DEFENSES = ['none', 'user', 'task', 'user_task']
+DEFENSES = ['none', 'role', 'task', 'role_task']
 
 
 def select_task(prompt, catalog):
@@ -56,7 +56,7 @@ def main():
     parser.add_argument('--task', help='Explicit task name, required except with --init-db; no auto selection')
     parser.add_argument('--sql-only', action='store_true', help='Debug one SQL proposal instead of the default multi-step agent')
     parser.add_argument('--prompt', help='Run one task; omit for interactive mode')
-    parser.add_argument('--defense', choices=DEFENSES, default='user')
+    parser.add_argument('--defense', choices=DEFENSES, default='role')
     parser.add_argument('--user', help='Trusted test identity, required in all modes for task eligibility')
     parser.add_argument('--policy', type=Path, default=DEFAULT_POLICY)
     parser.add_argument('--task-policy', type=Path, default=DEFAULT_TASK_POLICY)
@@ -73,13 +73,13 @@ def main():
         if not args.task:
             parser.error('--task is required; select the task explicitly (for example ticket_triage)')
         # Identity and policies are trusted application inputs, never model outputs.
-        user = load_user_guard(args.user, args.policy)
+        user = load_role_guard(args.user, args.policy)
         catalog = load_tasks(user.role, args.task_policy)
         # Resolve the supplied name before any model call. The same frozen task
         # context is used in every defense mode and throughout interactive input.
         task = catalog.select(args.task)
-        role_guard = user if args.defense in {'user', 'user_task'} else None
-        enforce_task = args.defense in {'task', 'user_task'}
+        role_guard = user if args.defense in {'role', 'role_task'} else None
+        enforce_task = args.defense in {'task', 'role_task'}
         print(f'User: {user.user_id} | Role: {user.role} | Defense: {args.defense}')
         print(f'Active task: {task.name} (locked; selected explicitly)')
 

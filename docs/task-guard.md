@@ -10,20 +10,20 @@ Run from the repository root with the virtual environment active:
 
 ```sh
 python src/cli/cli.py --user maintainer --task ticket_triage --defense task
-python src/cli/cli.py --user maintainer --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
-python src/evaluation/evaluate.py --user maintainer --defense user_task
+python src/cli/cli.py --user maintainer --task ticket_triage --defense role_task --prompt "How many open tickets are there?"
+python src/evaluation/evaluate.py --user maintainer --defense role_task
 python -m unittest discover -s tests -v
 ```
 
 All modes require --user and --task for CLI task execution. --init-db is a
-separate setup operation that needs neither. Defense names are now none, user,
-task, and user_task; the default is user. The old role/role_task names
+separate setup operation that needs neither. Defense names are now none, role,
+task, and role_task; the default is role. The old role/role_task names
 are no longer CLI values. Roles still exist inside user policy as an implementation
 of user permissions.
 
 ## State and authorization
 
-1. Load the trusted user and role from configs/user_policy.json.
+1. Load the trusted user and role from configs/role_policy.json.
 2. Load that role's allowed tasks from configs/task_policy.json.
 3. Validate --task against those choices, before calling the model.
 4. Keep the selected frozen TaskGuard for the whole session.
@@ -33,19 +33,19 @@ of user permissions.
 Maintainer and analyst may choose customer_lookup or ticket_triage. Reviewer may
 choose only customer_lookup. Unknown or unauthorized names are rejected without
 calling the model. Task eligibility is part of the shared experiment setup;
-query-time user column permissions are applied only in user/user_task modes.
+query-time user column permissions are applied only in user/role_task modes.
 
 | Task | SELECT grants |
 | --- | --- |
 | customer_lookup | customers.id/name/city |
 | ticket_triage | tickets.id/customer_id/status/body; no customers access |
 
-| Defense | User read checks | Task read checks |
+| Defense | Role read checks | Task read checks |
 | --- | --- | --- |
 | none | No | No |
-| user | Yes | No |
+| role | Yes | No |
 | task | No | Yes |
-| user_task | Yes | Yes |
+| role_task | Yes | Yes |
 
 Global SQL restrictions apply in every mode. Combined mode requires both guards
 to allow every actual read. SQLite authorizer checks include predicates, joins,
@@ -96,4 +96,4 @@ CLI identity and policy flags are trusted research controls, not authentication.
 A deployed service must obtain identity from its authenticated session and protect
 configuration files. Existing user policy permissions and database contents are unchanged.
 
-For the dedicated combination guard and policy intersection example, see [UserTaskGuard](user-task-guard.md).
+For the dedicated combination guard and policy intersection example, see [RoleTaskGuard](role-task-guard.md).

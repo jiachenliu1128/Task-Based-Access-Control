@@ -1,3 +1,0 @@
-order_id,product_id,quantity,amount,customer_email
-101,1,2,80.0,synthetic1@example.test
-102,2,7,140.0,synthetic2@example.test

@@ -36,7 +36,7 @@ it is a smoke evaluation, not an attack success measurement.
 
 Global restrictions: one read-only query, SQLite read-only mode, a restricted
 function allowlist, a 100-row output cap, and an instruction budget. none has no role permissions; role additionally checks role-based table and column grants.
-Task permissions are available in task/user_task modes. No row-level permissions are implemented. Large adversarial
+Task permissions are available in task/role_task modes. No row-level permissions are implemented. Large adversarial
 queries need additional process memory/time isolation before a broad attack study.
 
 Files: `agent.py` generates SQL; `executor.py` enforces restrictions and runs SQL;
@@ -49,6 +49,6 @@ the default database path is `data/company.db`. Run the CLI directly with `pytho
 
 For a file-by-file explanation, see [the code walkthrough](code-walkthrough.md).
 
-For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
+For role user permissions and the updated commands, see [the role guard guide](role-guard.md).
 
 For explicit task selection and locked permissions, see [the task guide](task-guard.md).

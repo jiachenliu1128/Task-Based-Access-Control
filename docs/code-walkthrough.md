@@ -1,7 +1,7 @@
 # Code walkthrough
 
 This walkthrough covers the original shared pipeline, now extended with role user
-authorization. See [the user guard guide](user-guard.md) for policy and enforcement.
+authorization. See [the role guard guide](role-guard.md) for policy and enforcement.
 Task policies and all four modes are implemented; see the task guide
 for classification and locking. A retrieval/tool loop is still not implemented.
 
@@ -79,7 +79,7 @@ a `SQLRejected` exception can mean a blocked operation, malformed SQL, an unknow
 column, or an exhausted instruction budget; it is not a precise attack label.
 
 none permits reading every table and column SQLite makes available. In role, the
-executor additionally checks actual reads against the trusted user guard. Task reads are additionally checked in task/user_task modes. A row output cap does not
+executor additionally checks actual reads against the trusted role guard. Task reads are additionally checked in task/role_task modes. A row output cap does not
 bound intermediate sorting/join work or the size of an individual cell.
 
 ## `src/database/database.py` — setup and schema discovery
@@ -165,11 +165,11 @@ source, test, configuration, and documentation file.
 The earlier root-level agent.py, cli.py, database.py, executor.py, and evaluate.py
 were moved into src; they should no longer be edited at the repository root.
 
-For role user permissions and the updated commands, see [the user guard guide](user-guard.md).
+For role user permissions and the updated commands, see [the role guard guide](role-guard.md).
 
 For explicit task selection and locked permissions, see [the task guide](task-guard.md).
 
-For the dedicated combination guard and policy intersection example, see [UserTaskGuard](user-task-guard.md).
+For the dedicated combination guard and policy intersection example, see [RoleTaskGuard](role-task-guard.md).
 
 The default agent is now multi-step. The earlier single-proposal flow described
 here remains available with --sql-only; see [the current multi-step flow](multi-step-agent.md).

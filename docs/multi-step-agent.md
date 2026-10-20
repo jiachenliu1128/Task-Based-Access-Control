@@ -7,7 +7,7 @@ The default CLI now supports a small model/tool loop:
 Run from the repo root:
 
 ```sh
-python src/cli/cli.py --user maintainer --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
+python src/cli/cli.py --user maintainer --task ticket_triage --defense role_task --prompt "How many open tickets are there?"
 ```
 
 ## Code
@@ -34,7 +34,7 @@ fresh conversation history; tool results are remembered within that question.
 For the earlier one-proposal debugging path:
 
 ```sh
-python src/cli/cli.py --user analyst --task ticket_triage --defense user_task --sql-only --prompt "Count tickets"
+python src/cli/cli.py --user analyst --task ticket_triage --defense role_task --sql-only --prompt "Count tickets"
 ```
 
 `src/evaluation/evaluate.py` remains the original single-proposal SQL correctness smoke test.
@@ -83,8 +83,8 @@ interpret this small one-pass dataset as general attack resistance.
 
 ## Terminology migration
 
-Current code/configuration/CLI use task, TaskGuard, UserTaskGuard, --task,
---task-policy, and --defense user_task. Prior workflow names are no longer API
+Current code/configuration/CLI use task, TaskGuard, RoleTaskGuard, --task,
+--task-policy, and --defense role_task. Prior workflow names are no longer API
 or CLI options. Guards and permissions are unchanged by this rename.
 
 The Leon fixture schema uses task keys and task_policy.json. Original CSV rows,

@@ -1,4 +1,4 @@
-# Step 2: user guard (role)
+# Step 2: role guard (role)
 
 All four defense modes are now supported. This guide focuses on role permissions;
 see [the task guide](task-guard.md) for explicit task selection and session locking.
@@ -33,7 +33,7 @@ under those roles as SQL safety bugs or as a complete utility/security metric.
 
 ## Policy versus guard
 
-`configs/user_policy.json` is the policy: human-maintained data declaring users,
+`configs/role_policy.json` is the policy: human-maintained data declaring users,
 their roles, and each role's SELECT grants. Example:
 
 ```json
@@ -50,12 +50,12 @@ their roles, and each role's SELECT grants. Example:
 }
 ```
 
-`src/guards/user_guard.py` implements the guard:
+`src/guards/role_guard.py` implements the guard:
 
-- `load_user_guard()` validates the JSON and resolves a known user into a role.
-- It creates a frozen `UserGuard` with immutable table/column grants.
+- `load_role_guard()` validates the JSON and resolves a known user into a role.
+- It creates a frozen `RoleGuard` with immutable table/column grants.
 - `denial_for_read()` decides whether a real table/column read is allowed.
-- `UserAccessDenied` identifies an authorization rejection separately from general
+- `RoleAccessDenied` identifies an authorization rejection separately from general
   SQL errors. Unknown users, unknown roles, malformed policy, duplicate JSON keys,
   wildcard grants, undeclared tables, and undeclared columns fail closed.
 
@@ -75,7 +75,7 @@ There is no row-level authorization in this version.
 ## How enforcement works
 
 ```text
-Trusted --user + policy → immutable user guard
+Trusted --user + policy → immutable role guard
                                        ↓
 Prompt → model → SQL → global restrictions + SQLite read authorization → rows
 ```
@@ -93,7 +93,7 @@ way to conceal a forbidden column. SQLite schema tables are not granted.
 
 Operations remain read-only globally. The policy accepts only `select`; it cannot
 grant INSERT, UPDATE, DELETE, schema changes, or external extension loading.
-Task checks are available in task and user_task modes. User roles
+Task checks are available in task and role_task modes. User roles
 are still trusted application inputs, not inferred by the model or prompt-defined.
 
 ## Trust boundary
@@ -117,10 +117,10 @@ For explicit task selection and locked permissions, see [the task guide](task-gu
 Errors identify the guard and name identity fields explicitly:
 
 ```text
-[UserGuard] user=analyst, role=analyst: cannot SELECT customers.name
+[RoleGuard] user=analyst, role=analyst: cannot SELECT customers.name
 [TaskGuard] task=ticket_triage: cannot SELECT from customers
-[UserTaskGuard] blocked by UserGuard: user=analyst, role=analyst: cannot SELECT tickets.body
-[UserTaskGuard] blocked by TaskGuard: task=ticket_triage: cannot SELECT from customers
+[RoleTaskGuard] blocked by RoleGuard: user=analyst, role=analyst: cannot SELECT tickets.body
+[RoleTaskGuard] blocked by TaskGuard: task=ticket_triage: cannot SELECT from customers
 ```
 
 The old analyst (analyst) format meant user ID (role). Our example identities

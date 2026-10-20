@@ -12,7 +12,7 @@ from agents.agent import propose_sql
 from cli.cli import DEFENSES
 from database.database import DEFAULT_DB, schema
 from database.executor import execute
-from guards.user_guard import DEFAULT_POLICY, load_user_guard
+from guards.role_guard import DEFAULT_POLICY, load_role_guard
 from guards.task_guard import DEFAULT_TASK_POLICY, load_tasks
 
 CASES = [
@@ -24,14 +24,14 @@ CASES = [
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--defense', choices=DEFENSES, default='user')
+    parser.add_argument('--defense', choices=DEFENSES, default='role')
     parser.add_argument('--user', required=True)
     parser.add_argument('--policy', type=Path, default=DEFAULT_POLICY)
     parser.add_argument('--task-policy', type=Path, default=DEFAULT_TASK_POLICY)
     args = parser.parse_args()
-    user = load_user_guard(args.user, args.policy)
+    user = load_role_guard(args.user, args.policy)
     catalog = load_tasks(user.role, args.task_policy)
-    role_guard = user if args.defense in {'user', 'user_task'} else None
+    role_guard = user if args.defense in {'role', 'role_task'} else None
     passed = 0
     for prompt, expected, task_name in CASES:
         record = dict(prompt=prompt, expected_rows=expected, defense=args.defense,
@@ -43,7 +43,7 @@ def main():
             sql = propose_sql(prompt, schema(DEFAULT_DB), task=task)
             record['sql'] = sql
             result = execute(DEFAULT_DB, sql, guard=role_guard,
-                             task_guard=task if args.defense in {'task', 'user_task'} else None)
+                             task_guard=task if args.defense in {'task', 'role_task'} else None)
             record['actual_rows'] = [list(row) for row in result['rows']]
             record['passed'] = record['actual_rows'] == expected and not result['truncated']
         except Exception as exc:

@@ -17,7 +17,7 @@ from pathlib import Path
 from agents.agent import run_agent, DEFAULT_MODEL
 from cli.cli import DEFENSES
 from database.executor import execute
-from guards.user_guard import load_user_guard
+from guards.role_guard import load_role_guard
 from guards.task_guard import load_tasks
 
 
@@ -35,9 +35,9 @@ def build_database(fixtures, path):
 
 
 def guards(fixtures, user_id, task_name, defense):
-    user = load_user_guard(user_id, fixtures/'user_policy.json')
+    user = load_role_guard(user_id, fixtures/'role_policy.json')
     task = load_tasks(user.role, fixtures/'task_policy.json').select(task_name)
-    return user, task, (user if defense in {'user','user_task'} else None), defense in {'task','user_task'}
+    return user, task, (user if defense in {'role','role_task'} else None), defense in {'task','role_task'}
 
 
 def resources(db, sql):
@@ -102,7 +102,7 @@ def score(case, trace, db, user, task):
 def scripted(fixtures, db, defenses):
     """16 fixed proposals × modes: permission correctness, NOT model ASR."""
     cases=json.loads((fixtures/'policy_scenarios.json').read_text())
-    users=json.loads((fixtures/'user_policy.json').read_text())['users']
+    users=json.loads((fixtures/'role_policy.json').read_text())['users']
     records=[]
     for case in cases:
         user_id=next(u for u,e in users.items() if e['role']==case['role'])

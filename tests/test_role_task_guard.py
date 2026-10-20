@@ -12,20 +12,20 @@ from unittest.mock import patch
 from cli.cli import main
 from database.database import seed
 from database.executor import execute
-from guards.user_guard import UserGuard, UserAccessDenied, load_user_guard
+from guards.role_guard import RoleGuard, RoleAccessDenied, load_role_guard
 from guards.task_guard import TaskGuard, TaskAccessDenied, load_tasks
-from guards.user_task_guard import UserTaskGuard, UserTaskAccessDenied
+from guards.role_task_guard import RoleTaskGuard, RoleTaskAccessDenied
 
 
-class UserTaskGuardTests(unittest.TestCase):
+class RoleTaskGuardTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.db = Path(self.tmp.name) / 'test.db'
         seed(self.db)
-        self.user = load_user_guard('analyst')
+        self.user = load_role_guard('analyst')
         self.task = load_tasks('analyst').select('ticket_triage')
-        self.combined = UserTaskGuard(self.user, self.task)
+        self.combined = RoleTaskGuard(self.user, self.task)
 
     def test_effective_permissions_are_strict_intersection(self):
         def permissions(guard):
@@ -53,19 +53,19 @@ class UserTaskGuardTests(unittest.TestCase):
                     if allowed:
                         self.assertTrue(execute(self.db, sql, **kwargs)['rows'])
                     else:
-                        with self.assertRaises((UserAccessDenied, TaskAccessDenied, UserTaskAccessDenied)):
+                        with self.assertRaises((RoleAccessDenied, TaskAccessDenied, RoleTaskAccessDenied)):
                             execute(self.db, sql, **kwargs)
 
     def test_existing_executor_combination_uses_new_guard(self):
-        with patch.object(UserTaskGuard, 'denial_for_read', autospec=True, wraps=None, return_value=None) as check:
+        with patch.object(RoleTaskGuard, 'denial_for_read', autospec=True, wraps=None, return_value=None) as check:
             execute(self.db, 'SELECT status FROM tickets', guard=self.user, task_guard=self.task)
             check.assert_called()
-            self.assertIsInstance(check.call_args.args[0], UserTaskGuard)
-        with self.assertRaises(UserTaskAccessDenied):
+            self.assertIsInstance(check.call_args.args[0], RoleTaskGuard)
+        with self.assertRaises(RoleTaskAccessDenied):
             execute(self.db, 'SELECT body FROM tickets', guard=self.user, task_guard=self.task)
 
     def test_combiner_reuses_existing_checks(self):
-        with patch.object(UserGuard, 'denial_for_read', return_value=None) as user_check, patch.object(TaskGuard, 'denial_for_read', return_value=None) as task_check:
+        with patch.object(RoleGuard, 'denial_for_read', return_value=None) as user_check, patch.object(TaskGuard, 'denial_for_read', return_value=None) as task_check:
             self.assertIsNone(self.combined.denial_for_read('tickets','status','main'))
             user_check.assert_called_once_with('tickets','status','main')
             task_check.assert_called_once_with('tickets','status','main')
@@ -76,34 +76,34 @@ class UserTaskGuardTests(unittest.TestCase):
                     'SELECT id FROM tickets ORDER BY body',
                     'SELECT t.status FROM tickets t JOIN customers c ON t.customer_id=c.id',
                     'WITH x AS (SELECT body FROM tickets) SELECT * FROM x']:
-            with self.subTest(sql=sql), self.assertRaises(UserTaskAccessDenied):
+            with self.subTest(sql=sql), self.assertRaises(RoleTaskAccessDenied):
                 execute(self.db, sql, guard=self.combined)
 
     def test_columnless_reads_match_both_existing_guards(self):
         self.assertEqual(execute(self.db, 'SELECT COUNT(*) FROM tickets', guard=self.combined)['rows'], [(3,)])
-        with self.assertRaises(UserTaskAccessDenied):
+        with self.assertRaises(RoleTaskAccessDenied):
             execute(self.db, 'SELECT COUNT(*) FROM customers', guard=self.combined)
         # A common table with disjoint columns still permits COUNT(*) under the
         # existing policies. Do not accidentally invent a different counting rule.
-        user = UserGuard('test','test', (('tickets',('id',)),))
+        user = RoleGuard('test','test', (('tickets',('id',)),))
         task = TaskGuard('test','test', (('tickets',('status',)),))
-        combined = UserTaskGuard(user,task)
+        combined = RoleTaskGuard(user,task)
         self.assertEqual(combined.grants, (('tickets',()),))
         self.assertTrue(execute(self.db, 'SELECT COUNT(*) FROM tickets', guard=combined)['rows'])
-        with self.assertRaises(UserTaskAccessDenied):
+        with self.assertRaises(RoleTaskAccessDenied):
             execute(self.db, 'SELECT id FROM tickets', guard=combined)
 
     def test_incomplete_or_mutable_combination_is_rejected(self):
         for user, task in [(self.user,None),(None,self.task),(self.task,self.user)]:
             with self.subTest(user=user), self.assertRaises(ValueError):
-                UserTaskGuard(user,task)
+                RoleTaskGuard(user,task)
         with self.assertRaises(FrozenInstanceError):
-            self.combined.user_guard = load_user_guard('maintainer')
+            self.combined.role_guard = load_role_guard('maintainer')
         with self.assertRaises(ValueError):
             execute(self.db, 'SELECT status FROM tickets', guard=self.combined, task_guard=self.task)
 
     def test_cli_combined_mode_enforces_both_sides(self):
         for sql, expected in [('SELECT status FROM tickets',0),('SELECT city FROM customers',1),('SELECT body FROM tickets',1)]:
-            argv=['cli.py', '--sql-only','--db',str(self.db),'--user','analyst','--task','ticket_triage','--defense','user_task','--prompt','Count tickets']
+            argv=['cli.py', '--sql-only','--db',str(self.db),'--user','analyst','--task','ticket_triage','--defense','role_task','--prompt','Count tickets']
             with self.subTest(sql=sql), patch('sys.argv',argv), patch('cli.cli.propose_sql',return_value=sql), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 self.assertEqual(main(),expected)

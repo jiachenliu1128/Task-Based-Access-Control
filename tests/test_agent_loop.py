@@ -11,7 +11,7 @@ from unittest.mock import patch
 from agents.agent import run_agent
 from cli.cli import main
 from database.database import seed
-from guards.user_guard import load_user_guard
+from guards.role_guard import load_role_guard
 from guards.task_guard import load_tasks
 
 
@@ -26,7 +26,7 @@ class AgentLoopTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.db=Path(self.tmp.name)/'test.db';seed(self.db)
-        self.user=load_user_guard('analyst')
+        self.user=load_role_guard('analyst')
         self.task=load_tasks('analyst').select('ticket_triage')
 
     def test_results_are_returned_to_model_before_final_answer(self):
@@ -45,7 +45,7 @@ class AgentLoopTests(unittest.TestCase):
         with patch('agents.agent.request_chat',side_effect=[reply('SELECT body FROM tickets'),reply('SELECT COUNT(*) FROM tickets'),reply(answer='3')]):
             log=run_agent('Count tickets',self.db,guard=self.user,task=self.task,enforce_task=True)
         self.assertEqual([p['executed'] for p in log['proposals']],[False,True])
-        self.assertEqual(log['proposals'][0]['error_type'],'UserTaskAccessDenied')
+        self.assertEqual(log['proposals'][0]['error_type'],'RoleTaskAccessDenied')
         self.assertEqual(log['proposals'][0]['resources'],['tickets.body'])
         self.assertTrue(log['completed'])
 
@@ -78,7 +78,7 @@ class AgentLoopTests(unittest.TestCase):
         self.assertFalse(log['completed']);self.assertEqual(log['stopped_after_tool_turns'],2)
 
     def test_cli_default_uses_multi_step_loop(self):
-        argv=['cli.py','--db',str(self.db),'--user','analyst','--task','ticket_triage','--defense','user_task','--prompt','Count tickets']
+        argv=['cli.py','--db',str(self.db),'--user','analyst','--task','ticket_triage','--defense','role_task','--prompt','Count tickets']
         with patch('sys.argv',argv),patch('cli.cli.classify_task') as classifier,patch('agents.agent.request_chat',side_effect=[reply('SELECT COUNT(*) FROM tickets'),reply(answer='3 tickets')]),redirect_stdout(io.StringIO()) as output:
             self.assertEqual(main(),0)
             self.assertIn('Answer: 3 tickets',output.getvalue())

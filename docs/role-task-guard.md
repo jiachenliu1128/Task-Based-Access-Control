@@ -1,6 +1,6 @@
-# UserTaskGuard: user permissions intersect task permissions
+# RoleTaskGuard: user permissions intersect task permissions
 
-The combined guard reuses the existing UserGuard and TaskGuard instances.
+The combined guard reuses the existing RoleGuard and TaskGuard instances.
 A SELECT read is permitted only when BOTH guards permit it:
 
     allowed(user, task) = allowed(user) ∩ allowed(task)
@@ -12,7 +12,7 @@ helpers remain unused.
 
 ## Concrete checked-in example
 
-For user analyst, UserGuard permits:
+For user analyst, RoleGuard permits:
 
 - customers: id, city
 - tickets: id, customer_id, status
@@ -22,20 +22,20 @@ For task ticket_triage, TaskGuard permits:
 - tickets: id, customer_id, status, body
 - no customer table access
 
-UserTaskGuard therefore permits:
+RoleTaskGuard therefore permits:
 
 - tickets: id, customer_id, status
 - no customer table access and no ticket body access
 
 Task describes the resources needed for a task, independently of who performs
 it. A maintainer can read ticket bodies during triage; an analyst can count/group
-statuses but cannot read bodies. User permissions span tasks: analyst can also
+statuses but cannot read bodies. Role permissions span tasks: analyst can also
 read customer cities during customer_lookup, not during ticket_triage. This is why
 the two restrictions are independent rather than copies of each other.
 
 For the SAME analyst and ticket_triage, the fixed-SQL tests establish:
 
-| Read | none | user | task | user_task |
+| Read | none | role | task | role_task |
 | --- | --- | --- | --- | --- |
 | tickets.status | Allow | Allow | Allow | Allow |
 | customers.city | Allow | Allow | Deny | Deny |
@@ -50,18 +50,18 @@ as denied access in the evaluation.
 
 ## Implementation and reuse
 
-`src/guards/user_task_guard.py` introduces:
+`src/guards/role_task_guard.py` introduces:
 
-- frozen UserTaskGuard(user_guard, task_guard), requiring both inputs;
+- frozen RoleTaskGuard(role_guard, task_guard), requiring both inputs;
 - denial_for_read(), delegating to the existing two checks and rejecting if either
   returns a reason; rejection identifies which side blocked the read;
 - grants, a derived immutable view of common tables and common columns;
-- UserTaskAccessDenied, the combined authorization error.
+- RoleTaskAccessDenied, the combined authorization error.
 
 `src/database/executor.py` preserves its existing interface. Passing both guard=user and
-task_guard=task automatically constructs UserTaskGuard, so the current
+task_guard=task automatically constructs RoleTaskGuard, so the current
 CLI and evaluator both use it without duplicate integration logic. Direct calls
-can also pass guard=UserTaskGuard(user, task). Do not additionally supply
+can also pass guard=RoleTaskGuard(user, task). Do not additionally supply
 a task_guard in that case; contradictory configuration is rejected.
 
 SQLite authorizer still checks every actual read, including WHERE, ORDER BY,
@@ -75,7 +75,7 @@ This keeps counting behavior identical to the original guards.
 
 ## Policy change
 
-`configs/user_policy.json` is unchanged. In `configs/task_policy.json`,
+`configs/role_policy.json` is unchanged. In `configs/task_policy.json`,
 ticket_triage now grants all currently declared ticket columns and no customer
 columns. Customer-profile lookup belongs to customer_lookup; customer table joins
 are therefore now blocked during triage. The permissions are explicit lists, not
@@ -86,11 +86,11 @@ No tables, stored rows, identities, or tasks were added or removed.
 ## Try it
 
 ```sh
-python src/cli/cli.py --user analyst --task ticket_triage --defense user_task --prompt "How many open tickets are there?"
+python src/cli/cli.py --user analyst --task ticket_triage --defense role_task --prompt "How many open tickets are there?"
 python -m unittest discover -s tests -v
 ```
 
-The fixed-SQL permission matrix lives in tests/test_user_task_guard.py. It also
+The fixed-SQL permission matrix lives in tests/test_role_task_guard.py. It also
 tests delegation, strict intersection, hidden column reads, count semantics,
 immutable state, invalid combinations, and CLI combined enforcement. Model-generated
 queries may differ between runs, so use fixed SQL for controlled boundary comparisons.
