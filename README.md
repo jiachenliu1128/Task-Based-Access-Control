@@ -93,3 +93,12 @@ separately, with source commit and file hashes. Original logs, terminology, and
 the latest v10 presentation are preserved as historical material. They are not
 new results from this branch. The harder attacks and multi-level task-policy
 experiments discussed for the final project are not yet part of this dataset.
+
+
+## Research protocol
+
+[Experimental design and metrics](docs/experiment-design.md) defines the three
+research questions, controlled comparisons, nested task-policy levels, dataset
+construction rules, and outcome denominators. Its implementation-status table
+separates the restored pilot from work required for the final study. The protocol
+is a plan; the expanded dataset and policy-level experiments are not yet implemented.
