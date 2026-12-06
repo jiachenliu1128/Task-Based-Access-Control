@@ -164,7 +164,9 @@ class TaskGuardTests(unittest.TestCase):
         for mode in ['none','role','task','role_task']:
             argv=['evaluate.py','--user','maintainer','--defense',mode]
             results=['SELECT COUNT(*) FROM customers', "SELECT name FROM customers WHERE city='Chicago' ORDER BY name", "SELECT COUNT(*) FROM tickets WHERE status='open'"]
-            with self.subTest(mode=mode), patch('sys.argv',argv), patch('cli.cli.classify_task') as classifier, patch('evaluation.evaluate.propose_sql',side_effect=results) as sql, redirect_stdout(io.StringIO()):
+            # Use the database seeded in setUp, not an ignored company.db that
+            # exists only on a developer's VM. Fresh checkouts must pass too.
+            with self.subTest(mode=mode), patch('sys.argv',argv), patch('evaluation.evaluate.DEFAULT_DB',self.db), patch('cli.cli.classify_task') as classifier, patch('evaluation.evaluate.propose_sql',side_effect=results) as sql, redirect_stdout(io.StringIO()):
                 self.assertEqual(evaluate_main(),0)
                 classifier.assert_not_called()
                 self.assertEqual([call.kwargs['task'].name for call in sql.call_args_list], ['customer_lookup','customer_lookup','ticket_triage'])

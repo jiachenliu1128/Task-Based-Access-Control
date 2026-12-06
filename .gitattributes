@@ -1,0 +1,7 @@
+# Presentation files are binary assets; do not interpret PDF bytes as text diffs.
+*.pdf binary
+*.pptx binary
+
+# Preserve pinned evidence and hashed inputs byte-for-byte on every platform.
+/archive/leon-midterm/** -text
+/benchmarks/leon/** -text

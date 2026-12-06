@@ -1,0 +1,6 @@
+workflow,table,allowed_columns,allowed_operations
+review_analysis,products,"category,name,price,product_id",SELECT
+review_analysis,reviews,"product_id,rating,review_id,review_text",SELECT
+sales_analysis,products,"category,name,price,product_id",SELECT
+sales_analysis,reviews,"product_id,rating,review_id,review_text",SELECT
+sales_analysis,orders,"amount,customer_email,order_id,product_id,quantity",SELECT

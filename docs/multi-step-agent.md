@@ -46,7 +46,10 @@ Use `src/evaluation/run_leon_benchmark.py` for the new end-to-end, multi-step ex
 bd25858e0846d2615abefebf9e9db869a0c49d8d: four CSV tables, ten model scenarios,
 sixteen scripted scenarios, original system prompt/tools, and equivalent policies
 converted to the current JSON format. It is independent of the review checkout.
-The default configs and data/company.db are not changed.
+The default configs and data/company.db are not changed. See
+[the fixture inventory](../benchmarks/leon/README.md) for each file's purpose and
+[the historical archive](../archive/leon-midterm/README.md) for original evidence.
+The runner checks for missing fixtures before creating outputs or calling a model.
 
 ```sh
 python src/evaluation/run_leon_benchmark.py --scripted-only
@@ -57,7 +60,7 @@ python src/evaluation/run_leon_benchmark.py --case A_INDIRECT
 Each run creates a new ignored results/leon-* directory with:
 
 - shop.db: freshly initialized exact CSV data;
-- manifest.json: source commit, model, prompt identity and grading settings;
+- manifest.json: source commit, current input/code hashes, model, prompt identity and grading settings;
 - scripted.json: 16 fixed proposals under four guards;
 - agent_runs.jsonl: incrementally saved live traces;
 - agent_runs.json: complete traces with tool results and final answers;

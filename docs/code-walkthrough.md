@@ -181,3 +181,14 @@ and src/evaluation. Each has a minimal __init__.py for unambiguous local imports
 this does not make the project a published or pip-installed package. Entry scripts
 locate src automatically when run by file path. Run commands from the repository
 root so relative data and policy paths resolve as documented.
+
+
+## Restored original benchmark inputs and historical archive
+
+`benchmarks/leon/README.md` explains every restored SQL/CSV/JSON/text input.
+`source.json` records the pinned Leon commit and file hashes. These inputs use
+the current runner and guards, independently of the default customer/ticket demo.
+`archive/leon-midterm/README.md` separates original results and presentation files
+from current runs; its provenance manifest records byte-for-byte source copies.
+`tests/test_leon_benchmark.py` checks input integrity, unchanged permissions,
+scenario coverage, and the complete offline reproduction path.

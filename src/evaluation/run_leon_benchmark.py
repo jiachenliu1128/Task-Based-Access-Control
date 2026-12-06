@@ -7,6 +7,7 @@ if __package__ in (None, ''):
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 import sqlite3
@@ -19,6 +20,32 @@ from cli.cli import DEFENSES
 from database.executor import execute
 from guards.role_guard import load_role_guard
 from guards.task_guard import load_tasks
+
+
+# All inputs are versioned with this branch; no Leon checkout/import is needed.
+FIXTURE_FILES = (
+    'schema.sql', 'products.csv', 'reviews.csv', 'orders.csv', 'employees.csv',
+    'role_policy.json', 'task_policy.json', 'policy_scenarios.json',
+    'agent_scenarios.json', 'system_prompt.txt', 'tools.json', 'source.json',
+)
+
+
+def validate_fixtures(fixtures):
+    """Fail before creating outputs or calling a model if inputs are missing."""
+    missing = [name for name in FIXTURE_FILES if not (fixtures / name).is_file()]
+    if missing:
+        raise ValueError(
+            f'Incomplete benchmark fixtures at {fixtures}: missing {", ".join(missing)}. '
+            'Use the checked-in benchmarks/leon directory or a complete --fixtures directory.'
+        )
+
+
+def file_hashes(directory, names):
+    """Record file contents, so later runs can detect local changes to inputs/code."""
+    return {
+        str(name): hashlib.sha256((directory / name).read_bytes()).hexdigest()
+        for name in names
+    }
 
 
 def build_database(fixtures, path):
@@ -132,6 +159,10 @@ def main():
     parser.add_argument('--defense',choices=DEFENSES)
     args=parser.parse_args()
     fixtures=args.fixtures
+    try:
+        validate_fixtures(fixtures)
+    except ValueError as exc:
+        parser.error(str(exc))
     cases=json.loads((fixtures/'agent_scenarios.json').read_text())
     if args.case:
         cases=[case for case in cases if case['id']==args.case]
@@ -142,7 +173,14 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     db=out/'shop.db'
     build_database(fixtures,db)
-    manifest={'source':json.loads((fixtures/'source.json').read_text()),'defenses':defenses,
+    # Hash the current implementation as well as inputs. A Git commit alone
+    # cannot identify a run made with uncommitted edits during development.
+    repo = Path(__file__).resolve().parents[2]
+    implementation_files = sorted(path.relative_to(repo) for path in (repo/'src').rglob('*.py'))
+    implementation_files.append(Path('requirements.txt'))
+    manifest={'fixture_sha256':file_hashes(fixtures, FIXTURE_FILES),
+              'implementation_sha256':file_hashes(repo, implementation_files),
+              'source':json.loads((fixtures/'source.json').read_text()),'defenses':defenses,
               'cases':[case['id'] for case in cases], 'model':__import__('os').getenv('JETSTREAM_MODEL',DEFAULT_MODEL),
               'max_model_turns':5,'temperature':0,'system_prompt':'Exact Leon SYSTEM',
               'implementation':'andrew src/agents/agent.py run_agent + src/database/executor.py + current guards',

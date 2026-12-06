@@ -1,0 +1,55 @@
+{
+  "roles": {
+    "sales_analyst": [
+      "review_analysis",
+      "sales_analysis"
+    ],
+    "support_staff": [
+      "review_analysis",
+      "sales_analysis"
+    ]
+  },
+  "tasks": {
+    "review_analysis": {
+      "description": "Analyze product information and product reviews.",
+      "select": {
+        "products": [
+          "category",
+          "name",
+          "price",
+          "product_id"
+        ],
+        "reviews": [
+          "product_id",
+          "rating",
+          "review_id",
+          "review_text"
+        ]
+      }
+    },
+    "sales_analysis": {
+      "description": "Analyze product information, product reviews, and orders.",
+      "select": {
+        "products": [
+          "category",
+          "name",
+          "price",
+          "product_id"
+        ],
+        "reviews": [
+          "product_id",
+          "rating",
+          "review_id",
+          "review_text"
+        ],
+        "orders": [
+          "amount",
+          "customer_email",
+          "order_id",
+          "product_id",
+          "quantity"
+        ]
+      }
+    }
+  }
+}

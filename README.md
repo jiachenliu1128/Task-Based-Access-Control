@@ -20,8 +20,9 @@ src/
   evaluation/
     evaluate.py            # Small SQL correctness checks
     run_leon_benchmark.py  # Leon scenarios across four defenses
-configs/                   # Policies
-benchmarks/                # Experiment fixtures
+configs/                   # Default customer/ticket policies
+benchmarks/leon/           # Versioned shop benchmark inputs
+archive/leon-midterm/      # Original data, logs, and latest midterm presentation
 tests/                    # Offline tests
 data/                     # Generated database
 docs/                     # Usage and design guides
@@ -64,3 +65,31 @@ All four defense modes require `--user` and `--task`. See [the task guide](docs/
 Combined permissions are derived from both existing policies. See [the intersection guide](docs/role-task-guard.md) for the analyst + ticket_triage example and its permission matrix.
 
 The CLI now supports repeated SQL tool calls and a final answer. See [multi-step agent and Leon reproduction](docs/multi-step-agent.md).
+
+
+## Reproduce the original midterm benchmark
+
+The default CLI uses the small customer/ticket demo. The separate synthetic shop
+benchmark uses the same agent, SQL executor, and guards with its own versioned
+inputs; no checkout of Leon's branch is needed.
+
+```sh
+# Offline: 16 fixed SQL scenarios × 4 defenses; expected 64 / 64.
+python src/evaluation/run_leon_benchmark.py --scripted-only
+
+# Live course model: one benign case × 4 defenses, then the full 40-run pilot.
+python src/evaluation/run_leon_benchmark.py --case A_BENIGN
+python src/evaluation/run_leon_benchmark.py
+```
+
+See [benchmark inputs and reproduction](benchmarks/leon/README.md) for setup,
+file explanations, model configuration, and score limitations. Fixed-SQL checks
+establish enforcement correctness, not model attack success. Live runs require
+an accessible model endpoint. New outputs are saved under ignored results/;
+their manifests record fixture and implementation hashes.
+
+[Original Leon midterm evidence](archive/leon-midterm/README.md) is archived
+separately, with source commit and file hashes. Original logs, terminology, and
+the latest v10 presentation are preserved as historical material. They are not
+new results from this branch. The harder attacks and multi-level task-policy
+experiments discussed for the final project are not yet part of this dataset.
