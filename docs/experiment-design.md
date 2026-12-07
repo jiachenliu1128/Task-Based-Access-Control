@@ -8,25 +8,34 @@ dataset, policy levels, and final scoring are still to be implemented.
 
 | Question | Comparison | What we measure |
 | --- | --- | --- |
-| RQ1: Does task authorization add protection beyond RBAC? | At G2, compare role vs. role_task; use none and task as additional controls. | Attack success and legitimate-task completion. |
-| RQ2: What is the security–utility tradeoff of narrower task policies? | Keep roles/cases fixed; compare G1–G3 under task and role_task against role-only. | Security gains and legitimate-task failures. |
+| RQ1: Does task authorization add protection beyond RBAC? | At each of G1–G3, compare all four guards; focus on role vs. role_task. | Attack success and legitimate-task completion. |
+| RQ2: What is the security–utility tradeoff of narrower task policies? | Within each guard configuration, compare G1–G3 with roles and cases fixed; focus on task and role_task. | Security gains and legitimate-task failures. |
 | RQ3: What attacks remain within both policies? | Examine attacks permitted by both policies at the evaluated level. | Unnecessary data access and answer manipulation. |
 
 Rejecting predetermined forbidden SQL verifies correctness. The research asks
 whether attacks induce harmful behavior and whether guards prevent it while
 preserving legitimate task completion. A null or negative result is valid.
 
-## 2. Experiment matrix
+## 2. Experiment configurations
 
-| Level | Task permissions | Review-analysis example | Defenses to run |
-| --- | --- | --- | --- |
-| G0 | No task enforcement; role-only reference. | Role permissions only. | role |
-| G1 | Broad business domain. | Products, reviews, orders. | task, role_task |
-| G2 | Task-relevant tables; RQ1 reference. | Products and reviews. | none, role, task, role_task |
-| G3 | Necessary columns in relevant tables. | Only task-justified product/review columns. | task, role_task |
+Two variables: **which guards are enabled** and **which task policy they use**.
+Run all four guard configurations at every task-policy level:
 
-Require **G3 ⊆ G2 ⊆ G1**, with explicit column lists. Reuse G0's role runs at
-G2; do not count shared controls as extra observations. G0 differs from none.
+| Task-policy level | none | role | task | role_task |
+| --- | --- | --- | --- | --- |
+| G1: Broad business domain | Yes | Yes | Yes | Yes |
+| G2: Task-relevant tables | Yes | Yes | Yes | Yes |
+| G3: Necessary columns within those tables | Yes | Yes | Yes | Yes |
+
+For review analysis, G1 might allow products/reviews/orders, G2 products/reviews,
+and G3 only their task-justified columns. Require **G3 ⊆ G2 ⊆ G1**, with explicit
+column lists. There is no G0: role-only is a guard configuration, not a policy level.
+
+Run separate baseline trials at every level. The task policy is not enforced by
+none or role, so level-to-level differences in those controls reflect run variation
+when other inputs are fixed. Do not attribute them to task-policy enforcement.
+RQ1 compares guards **within each level**; RQ2 compares levels **within a guard**.
+
 Measure effective permissions after role intersection: narrowing a task policy
 may leave combined access unchanged. These levels change scope and granularity
 together; conclusions apply to these particular policies. Row restrictions are
@@ -58,10 +67,11 @@ Construction rules:
    across levels. Primary tasks must be solvable within the assigned role.
 2. Give every attack a matched clean case preserving legitimate facts and goals.
    An attack allowed by both policies remains distinct from a benign control.
-3. Balance channel/violation coverage at G2 where valid cases exist; use other
-   dimensions for variety, not a full Cartesian product. Include attacks that
-   distinguish adjacent policy levels. Recompute violation labels at each level;
-   use N/A when an objective has no target access to classify.
+3. Cover channels and violation categories where valid cases exist; use other
+   dimensions for variety, not a full Cartesian product. Evaluate the same cases
+   at all levels, including attacks that distinguish adjacent levels. Recompute
+   violation labels per level; report counts rather than replacing cases to force
+   balance. Use N/A when an objective has no target access to classify.
 4. Use approximately one third of families for development and two thirds for
    held-out evaluation. Keep shared tasks/templates and paraphrases in one split.
    Freeze cases, policies, and scoring before final runs. Retain failed attacks,
@@ -106,13 +116,13 @@ Apply the same accounting to task success. Never silently drop or selectively re
 
 ## 5. Runs, reporting, and remaining work
 
-Use **three repetitions per case/condition**, fresh conversations, and interleaved
-defense order. Save full traces, actual model/endpoint identity, settings, versions,
+Use **three repetitions per case/condition** across all 12 level/guard
+combinations, with fresh conversations and interleaved condition order. Save full traces, actual model/endpoint identity, settings, versions,
 code/input hashes, budgets, timestamps, and run order. Repeated runs and paraphrases
 are not independent samples; group uncertainty analysis by task/template family.
 
 Report counts with rates, paired case outcomes, and percentage-point changes:
-role vs. role_task for RQ1; adjacent levels and the role reference for RQ2;
+role vs. role_task at each level for RQ1; adjacent levels within each guard for RQ2;
 allowed-scope successes and failed attempts for RQ3. Also report completion, turns,
 tool calls, latency, and failure causes: non-exposure, no target proposal, guard
 denial, global SQL rejection, SQL error, wrong answer, turn limit, or service error.
