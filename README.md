@@ -101,4 +101,19 @@ experiments discussed for the final project are not yet part of this dataset.
 research questions, controlled comparisons, nested task-policy levels, dataset
 construction rules, and outcome denominators. Its implementation-status table
 separates the restored pilot from work required for the final study. The protocol
-is a plan; the expanded dataset and policy-level experiments are not yet implemented.
+remains a plan for the final evaluation; expanded attack cases and final scoring are not yet implemented.
+
+
+## Development study policies
+
+[Task definitions and reference checks](benchmarks/study/README.md) and
+[policy justification](configs/study/README.md) define three legitimate task
+families with nested G1–G3 policies. They use the same agent and guards; the
+original benchmark stays unchanged. Check reference-query feasibility offline:
+
+```sh
+python src/evaluation/check_study_policies.py
+```
+
+These are development policies pending teammate review. Reference-query checks
+are not model utility scores or final attack results.

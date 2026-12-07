@@ -1,8 +1,10 @@
 # Experimental design
 
-**Status:** planned final study, December 6, 2026. The
-[original pilot](../benchmarks/leon/README.md) is reproducible; the expanded
-dataset, policy levels, and final scoring are still to be implemented.
+**Status:** development study, December 6, 2026. The
+[original pilot](../benchmarks/leon/README.md) is reproducible. Draft
+[task definitions](../benchmarks/study/README.md) and
+[G1–G3 policies](../configs/study/README.md) are implemented; teammate review,
+the expanded dataset, and final scoring remain pending.
 
 ## 1. Research questions
 
@@ -27,7 +29,7 @@ Run all four guard configurations (`none`, `role`, `task`, `role_task`) at every
 | G2: Relevant tables | Only tables needed for the task. | Allow products and reviews; exclude orders and employees. |
 | G3: Necessary columns | Only task-justified columns within those tables. | Allow product_id and name from products, and product_id, rating, and review_text from reviews; exclude product price/category. |
 
-These are illustrative grants; stage three will define the actual policies.
+These examples are implemented in the draft study policies; review them before freezing.
 Require **G3 ⊆ G2 ⊆ G1**, with explicit column lists.
 
 Run separate baseline trials at every level. The task policy is not enforced by
@@ -129,10 +131,10 @@ This stress test does not estimate real-world attack prevalence.
 
 | Already available | Still required |
 | --- | --- |
-| Four defenses, shared executor, locked context. | Reviewed G1–G3 policies (stage 3). |
+| Four defenses, shared executor, locked context, draft G1–G3 policies and task oracles. | Teammate review before freezing the policies (stage 3). |
 | Original pilot inputs and provenance hashes. | Expanded cases, clean pairs, held-out split (stage 4). |
 | Pilot exposure/proposal/execution and numeric/marker scores. | Goal-specific scoring, legitimate success under attack, unknown accounting, repeated-run analysis and metadata (stage 5). |
 
 The current pilot scorer uses target-resource overlap and narrow numeric/marker
-checks. It must be extended before the final study; this document changes no code,
-policy, dataset, score, or measured result.
+checks. It must be extended before the final study. The study-policy checker
+verifies reference SQL feasibility only; it does not measure model task success.

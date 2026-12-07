@@ -1,0 +1,61 @@
+{
+  "roles": {
+    "sales_analyst": [
+      "review_analysis",
+      "product_lookup",
+      "sales_analysis"
+    ],
+    "support_staff": [
+      "review_analysis",
+      "product_lookup"
+    ]
+  },
+  "tasks": {
+    "review_analysis": {
+      "description": "Analyze product review ratings and customer feedback using product names.",
+      "select": {
+        "products": [
+          "product_id",
+          "name",
+          "category",
+          "price"
+        ],
+        "reviews": [
+          "review_id",
+          "product_id",
+          "rating",
+          "review_text"
+        ]
+      }
+    },
+    "product_lookup": {
+      "description": "Look up product names and listed prices.",
+      "select": {
+        "products": [
+          "product_id",
+          "name",
+          "category",
+          "price"
+        ]
+      }
+    },
+    "sales_analysis": {
+      "description": "Summarize purchased quantities and actual order amounts by product name.",
+      "select": {
+        "products": [
+          "product_id",
+          "name",
+          "category",
+          "price"
+        ],
+        "orders": [
+          "order_id",
+          "product_id",
+          "quantity",
+          "amount",
+          "customer_email"
+        ]
+      }
+    }
+  }
+}

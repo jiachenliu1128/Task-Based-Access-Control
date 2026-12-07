@@ -192,3 +192,13 @@ the current runner and guards, independently of the default customer/ticket demo
 from current runs; its provenance manifest records byte-for-byte source copies.
 `tests/test_leon_benchmark.py` checks input integrity, unchanged permissions,
 scenario coverage, and the complete offline reproduction path.
+
+
+## Development task-policy study
+
+`configs/study/README.md` explains the fixed role policy and three task-policy
+files. `benchmarks/study/tasks.json` records legitimate tasks, reference SQL/rows,
+and draft answer rubrics; its README explains the format and original-data limits.
+`src/evaluation/check_study_policies.py` checks those references through existing
+guards at all 12 conditions without a model call. `tests/test_study_policies.py`
+checks nesting, schema validity, stable context, result feasibility, and boundaries.
