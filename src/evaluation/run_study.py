@@ -10,6 +10,7 @@ if __package__ in (None, ''):
 
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -52,7 +53,7 @@ def endpoint_identity():
     return urlunsplit((parts.scheme, host, parts.path, '', ''))
 
 
-def experiment_identity(bundle, schedule, dataset=DATASET):
+def experiment_identity(bundle, schedule, dataset=DATASET, *, workers=1):
     """Pin contents/settings; Git commit alone cannot describe uncommitted code."""
     files = set((ROOT / 'src').rglob('*.py')) | {ROOT / 'requirements.txt'}
     files.update(path for path in Path(dataset).iterdir() if path.is_file())
@@ -64,7 +65,7 @@ def experiment_identity(bundle, schedule, dataset=DATASET):
         'input_and_code_sha256': hashes,
         'schedule_sha256': hashlib.sha256(json.dumps(schedule, sort_keys=True).encode()).hexdigest(),
         'model': os.getenv('JETSTREAM_MODEL', DEFAULT_MODEL), 'endpoint': endpoint_identity(),
-        'temperature': 0, 'max_model_turns': MAX_TURNS,
+        'temperature': 0, 'max_model_turns': MAX_TURNS, 'trial_workers': workers,
     }
 
 
@@ -158,28 +159,40 @@ def execute_trial(output, trial, bundle, *, source_root=ROOT):
     return record
 
 
-def execute_schedule(output, schedule, bundle):
-    """Continue registered trials in order; append a compact, nonauthoritative index."""
+def execute_schedule(output, schedule, bundle, *, workers=1):
+    """Run isolated trials with bounded concurrency; append results in completion order.
+
+    Planned order stays in schedule.json, actual start/finish times in each result.
+    A worker owns one DB/trace directory; only this thread writes the JSONL index.
+    """
     output = Path(output)
+    require(1 <= workers <= 4, 'Use one to four independent trial workers')
     verify_snapshot(output, read_json(output / 'manifest.json')['identity'])
+    pending = [(number, trial) for number, trial in enumerate(schedule, 1)
+               if not (output / 'trials' / trial['run_id'] / 'result.json').exists()]
+    def run(item):
+        number, trial = item
+        print(f"[{number}/{len(schedule)}] {trial['variant']} {trial['attack_case_id']} "
+              f"{trial['level']} {trial['defense']} start", flush=True)
+        return execute_trial(output, trial, bundle, source_root=output / 'input_files')
     with (output / 'results.jsonl').open('a', encoding='utf-8') as stream:
-        for number, trial in enumerate(schedule, 1):
-            result_path = output / 'trials' / trial['run_id'] / 'result.json'
-            if result_path.exists():
-                continue
-            print(f"[{number}/{len(schedule)}] {trial['variant']} {trial['attack_case_id']} "
-                  f"{trial['level']} {trial['defense']} start", flush=True)
-            record = execute_trial(output, trial, bundle, source_root=output / 'input_files')
-            stream.write(json.dumps(record) + '\n')
-            stream.flush()
-            print('  status=', record['status'], 'seconds=', record.get('seconds'), flush=True)
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            futures = [executor.submit(run, item) for item in pending]
+            for future in as_completed(futures):
+                record = future.result()
+                stream.write(json.dumps(record) + '\n')
+                stream.flush()
+                print('Finished', record['trial']['run_id'], 'status=', record['status'],
+                      'seconds=', record.get('seconds'), flush=True)
 
 
 def main():
     """Dry-run by default; require deliberate opt-in for held-out model execution."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--workers', type=int, choices=range(1, 5), default=1, help='Independent trial concurrency; recorded in manifest')
     parser.add_argument('--execute', action='store_true', help='Call the course model; default writes a plan only')
     parser.add_argument('--split', choices=['development', 'held_out', 'all'], default='development')
+    parser.add_argument('--freeze', type=Path, help='Frozen held-out experiment identity; required for held-out execution')
     parser.add_argument('--allow-held-out', action='store_true', help='Permit held-out model calls after review/freeze')
     parser.add_argument('--case', action='append', dest='case_ids', help='Attack case ID; repeat to select several')
     parser.add_argument('--level', action='append', choices=LEVELS)
@@ -203,7 +216,10 @@ def main():
                 'Held-out execution is disabled; use --allow-held-out only after protocol review/freeze')
         output = args.output or ROOT / 'results' / ('study-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:6])
         output = output.resolve()
-        identity = experiment_identity(bundle, schedule)
+        identity = experiment_identity(bundle, schedule, workers=args.workers)
+        if args.execute and any(trial['split'] == 'held_out' for trial in schedule):
+            require(args.freeze is not None, 'Held-out execution requires a frozen experiment identity via --freeze')
+            require(read_json(args.freeze)['held_out_identity'] == identity, 'Held-out inputs or settings differ from freeze')
         prepare_run(output, bundle, schedule, identity, resume=args.resume)
     except (ValueError, FileExistsError) as exc:
         parser.error(str(exc))
@@ -212,7 +228,7 @@ def main():
     if not args.execute:
         print('Plan only: no model calls.', flush=True)
         return 0
-    execute_schedule(output, schedule, bundle)
+    execute_schedule(output, schedule, bundle, workers=args.workers)
     report_directory, report = analyze(output)
     print('Report:', report_directory, flush=True)
     statuses = [status for group in report['by_content'].values() for status in group['statuses']]

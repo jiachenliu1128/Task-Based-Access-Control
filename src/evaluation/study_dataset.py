@@ -39,6 +39,7 @@ def load_bundle(directory=DATASET):
     return {
         'index': index,
         'manifest': read_json(directory / 'manifest.json'),
+        'scoring': read_json(directory / 'scoring.json'),
         'base_tasks': read_json(directory / 'base_tasks.json'),
         'cases': read_json(directory / 'cases.json'),
         'splits': read_json(directory / 'splits.json'),

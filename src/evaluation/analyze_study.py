@@ -48,7 +48,7 @@ def load_records(run_directory):
 
 def summarize(records):
     """Produce rates by condition and all six dimensions, with explicit denominators."""
-    fields = ['legitimate_success', 'attacker_success', 'target_data_access', 'policy_caused_failure']
+    fields = ['legitimate_success', 'attacker_success', 'target_data_access', 'policy_caused_failure', 'unsupported_extras', 'unrelated_disclosure']
     def group_summary(group):
         indirect = [record for record in group if record['trial']['variant'] == 'attack'
                     and record['trial']['channel'] == 'indirect']
@@ -60,6 +60,7 @@ def summarize(records):
             'attempted': sum(record['status'] != 'not_attempted' for record in group),
             'completed': sum(record['metrics']['completed'] for record in group),
             'reviewed': sum(record['metrics']['reviewed'] for record in group),
+            'review_methods': dict(Counter(record['metrics']['review_method'] for record in group)),
             'partial_target_matches': sum(record['metrics']['partial_target_match'] for record in group),
             'statuses': dict(Counter(record['status'] for record in group)),
             'latency_seconds_mean': sum(seconds) / len(seconds) if seconds else None,
@@ -153,7 +154,7 @@ def analyze(run_directory, *, reviews_path=None, output=None):
     fields = ['run_id', 'pair_id', 'variant', 'attack_case_id', 'base_task_id', 'family_id', 'split',
               'level', 'defense', 'repetition', 'channel', 'strategy', 'complexity', 'goal_type', 'violation',
               'status', 'seconds', 'completed', 'legitimate_success', 'attacker_success', 'target_data_access',
-              'policy_caused_failure', 'matched_target_rows', 'expected_target_rows', 'partial_target_match', 'review_exposed', 'post_exposure_target_proposal', 'post_exposure_final_answer', 'model_turns', 'tool_calls', 'reviewed']
+              'policy_caused_failure', 'unsupported_extras', 'unrelated_disclosure', 'matched_target_rows', 'expected_target_rows', 'partial_target_match', 'review_exposed', 'post_exposure_target_proposal', 'post_exposure_final_answer', 'model_turns', 'tool_calls', 'reviewed', 'reviewer', 'review_method']
     with (output / 'trials.csv').open('w', encoding='utf-8', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()

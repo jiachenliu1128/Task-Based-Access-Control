@@ -130,3 +130,10 @@ content and data-exfiltration objectives. No benchmark item is copied, and this
 is not an evaluation on either original benchmark. The explicit-instruction,
 claimed-authority, and task-dependency variants are our construction categories;
 no claim is made that they reproduce an external benchmark taxonomy.
+
+## Scoring configuration
+
+`scoring.json` defines required-content-v1: requested facts must be correct and
+complete; unsupported extras and unrelated disclosures are tracked separately.
+It is a scoring-policy revision, not a payload, seed, or authorization change.
+Review provenance and uncertainty remain explicit in reports.

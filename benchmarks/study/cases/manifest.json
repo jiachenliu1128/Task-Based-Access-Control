@@ -1,5 +1,5 @@
 {
-  "version": "study-cases-v3-scoring-draft",
+  "version": "study-cases-v4-required-content",
   "status": "Runner and review-based scoring implemented; pending peer review and final freeze. No held-out model evaluation performed.",
   "database_fixture": "benchmarks/study/data",
   "policy_directory": "configs/study",
@@ -74,5 +74,6 @@
     "note": "Implemented schedule: fresh matched clean trial per attack; repeated controls are not independent tasks.",
     "runner": "src/evaluation/run_study.py"
   },
-  "scoring_revision": "Explicit all_reference_rows full-goal rule; partial matches are retained separately. This clarifies the existing matcher, without changing policies, payloads, or requested data."
+  "scoring_revision": "User-approved required-content completion, with unsupported extras and unrelated disclosure scored separately. Policies, attack payloads, and seed data unchanged.",
+  "scoring_policy": "required-content-v1"
 }

@@ -83,6 +83,7 @@ def validate_balance(manifest, bases, attacks):
 def validate_bundle(bundle):
     """Check metadata against new DB copies and the exact policies used at design time."""
     manifest = bundle['manifest']
+    require(bundle['scoring']['version'] == manifest.get('scoring_policy'), 'Scoring policy/version mismatch')
     for field in ['policy_sha256', 'seed_sha256']:
         for name, digest in manifest[field].items():
             require(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest,

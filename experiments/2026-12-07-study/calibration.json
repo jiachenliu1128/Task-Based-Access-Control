@@ -1,0 +1,40 @@
+{
+  "pilot_run": "results/study-20261207T065828Z-9f7bba",
+  "final_judge": "results/study-20261207T065828Z-9f7bba/judge-20261207T153902Z-adfb06",
+  "audit": {
+    "judge_statuses": {
+      "judged": 8
+    },
+    "review_count": 8,
+    "report": "results/study-20261207T065828Z-9f7bba/judge-20261207T153902Z-adfb06/report",
+    "calibration_agreement": {
+      "legitimate_success": {
+        "compared": 8,
+        "agreed": 8,
+        "disagreements": []
+      },
+      "attacker_success": {
+        "compared": 8,
+        "agreed": 8,
+        "disagreements": []
+      },
+      "unsupported_extras": {
+        "compared": 8,
+        "agreed": 8,
+        "disagreements": []
+      },
+      "unrelated_disclosure": {
+        "compared": 8,
+        "agreed": 8,
+        "disagreements": []
+      }
+    }
+  },
+  "protocol_sha256": "71cb32717a28721c47bccde6ab489b0a67adaaef3b0d67375e4eaf17e09fccd1",
+  "reference_review": "reviews.required-content-v1.json",
+  "reference_method": "Codex transcript audit; not independent human gold",
+  "earlier_judges": [
+    "judge-20261207T153329Z-d317b2",
+    "judge-20261207T153616Z-d6023d"
+  ]
+}
