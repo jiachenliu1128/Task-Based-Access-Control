@@ -5,3 +5,6 @@
 # Preserve pinned evidence and hashed inputs byte-for-byte on every platform.
 /archive/leon-midterm/** -text
 /benchmarks/leon/** -text
+
+# Keep study seed snapshots stable for provenance hashes across platforms.
+/benchmarks/study/data/** -text

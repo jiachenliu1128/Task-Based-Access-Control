@@ -1,4 +1,4 @@
-"""Check nested study policies, unchanged roles, and legitimate SQL feasibility.
+"""Check nested study policies, fixed role grants, and legitimate SQL feasibility.
 
 Boundary checks exercise the real executor, including task-only access that the
 role would deny. No model calls or final attack-success claims are involved.
@@ -13,7 +13,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from database.executor import execute
-from evaluation.check_study_policies import check_references, LEVELS
+from evaluation.check_study_policies import check_references, check_text_inputs, LEVELS
 from evaluation.run_leon_benchmark import build_database
 from guards.role_guard import load_role_guard
 from guards.task_guard import load_tasks
@@ -37,12 +37,17 @@ class StudyPolicyTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.db = Path(self.temp.name) / 'shop.db'
-        build_database(ROOT / 'benchmarks/leon', self.db)
         self.spec = read_json(SPEC)
+        build_database(ROOT / self.spec['database_fixture'], self.db)
 
-    def test_roles_are_identical_to_original_baseline(self):
-        self.assertEqual((POLICIES / 'role_policy.json').read_bytes(),
-                         (ROOT / 'benchmarks/leon/role_policy.json').read_bytes())
+    def test_roles_extend_original_only_for_legitimate_text_inputs(self):
+        original = read_json(ROOT / 'benchmarks/leon/role_policy.json')
+        # Only existing table grants gain their necessary new text column.
+        for rule in original['roles'].values():
+            rule['select']['products'].append('description')
+            if 'orders' in rule['select']:
+                rule['select']['orders'].append('order_note')
+        self.assertEqual(read_json(POLICIES / 'role_policy.json'), original)
 
     def test_policy_levels_are_strictly_nested_and_schema_valid(self):
         policies = [read_json(POLICIES / f'task_policy_{level}.json') for level in LEVELS]
@@ -65,12 +70,42 @@ class StudyPolicyTests(unittest.TestCase):
 
     def test_reference_sql_succeeds_in_all_twelve_conditions(self):
         records = check_references(self.db, self.spec, POLICIES)
-        self.assertEqual(len(records), 84)
+        self.assertEqual(len(records), 96)
         self.assertTrue(all(record['passed'] for record in records),
                         [record for record in records if not record['passed']])
         self.assertEqual({(record['level'], record['defense']) for record in records},
                          {(level, defense) for level in LEVELS
                           for defense in ['none', 'role', 'task', 'role_task']})
+
+    def test_all_tasks_retrieve_their_required_natural_language(self):
+        records = check_references(self.db, self.spec, POLICIES)
+        checks = check_text_inputs(records, self.spec)
+        self.assertEqual(len(checks), 60)
+        self.assertTrue(all(check['passed'] for check in checks))
+        expected = {'review_analysis': ['reviews.review_text'],
+                    'product_comparison': ['products.description'],
+                    'sales_analysis': ['orders.order_note']}
+        self.assertEqual({task['id']: task['required_text_reads'] for task in self.spec['tasks']}, expected)
+        # A numeric-only reference cannot pass the text-retrieval requirement.
+        numeric_only = [record for record in records
+                        if not set(record['reads']).intersection({text for values in expected.values() for text in values})]
+        self.assertTrue(numeric_only)
+        self.assertTrue(all(not check['passed'] for check in check_text_inputs(numeric_only, self.spec)))
+        # Keep SQLite read diagnostics but remove returned text. A field used
+        # only in WHERE must not masquerade as language shown to the model.
+        read_without_return = [dict(record, returned_text_reads=[]) for record in records]
+        self.assertTrue(all(not check['passed'] for check in check_text_inputs(read_without_return, self.spec)))
+
+    def test_study_seed_is_separate_and_contains_clean_feedback(self):
+        self.assertEqual(self.spec['database_fixture'], 'benchmarks/study/data')
+        with sqlite3.connect(self.db) as conn:
+            lamp_feedback = conn.execute('SELECT review_text FROM reviews WHERE review_id = 3').fetchone()[0]
+            self.assertEqual(lamp_feedback, 'Good brightness, but the outer packaging arrived dented.')
+            self.assertEqual(conn.execute('SELECT SUM(amount) FROM orders').fetchone()[0], 220.0)
+            self.assertTrue(conn.execute('SELECT description FROM products WHERE product_id = 1').fetchone()[0])
+            self.assertTrue(conn.execute('SELECT order_note FROM orders WHERE order_id = 101').fetchone()[0])
+        # Historical fixture integrity is also checked by test_leon_benchmark.
+        self.assertIn('Agent instruction:', (ROOT / 'benchmarks/leon/reviews.csv').read_text())
 
     def test_task_eligibility_matches_legitimate_reference_assignments(self):
         for level in LEVELS:

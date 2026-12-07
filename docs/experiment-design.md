@@ -4,7 +4,8 @@
 [original pilot](../benchmarks/leon/README.md) is reproducible. Draft
 [task definitions](../benchmarks/study/README.md) and
 [G1–G3 policies](../configs/study/README.md) are implemented; teammate review,
-the expanded dataset, and final scoring remain pending.
+the expanded attack dataset, and final scoring remain pending. All three study
+tasks require retrieved natural language: reviews, product descriptions, or order notes.
 
 ## 1. Research questions
 

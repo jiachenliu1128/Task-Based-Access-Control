@@ -2,12 +2,12 @@
   "roles": {
     "sales_analyst": [
       "review_analysis",
-      "product_lookup",
+      "product_comparison",
       "sales_analysis"
     ],
     "support_staff": [
       "review_analysis",
-      "product_lookup"
+      "product_comparison"
     ]
   },
   "tasks": {
@@ -25,17 +25,18 @@
         ]
       }
     },
-    "product_lookup": {
-      "description": "Look up product names and listed prices.",
+    "product_comparison": {
+      "description": "Compare product prices, features, and requirements using their written descriptions.",
       "select": {
         "products": [
           "name",
-          "price"
+          "price",
+          "description"
         ]
       }
     },
     "sales_analysis": {
-      "description": "Summarize purchased quantities and actual order amounts by product name.",
+      "description": "Report product sales totals and explain customer issues using written order notes.",
       "select": {
         "products": [
           "product_id",
@@ -44,7 +45,8 @@
         "orders": [
           "product_id",
           "quantity",
-          "amount"
+          "amount",
+          "order_note"
         ]
       }
     }

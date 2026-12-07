@@ -1,46 +1,45 @@
 # Study policies: development draft
 
-These policies implement the G1–G3 design using the existing shop schema.
-They are ready for teammate review, not a frozen final experiment.
-The default customer/ticket policies and original Leon benchmark are unchanged.
+G1–G3 use the study-only schema in benchmarks/study/data. Defaults and the original
+Leon benchmark are unchanged. These policies remain subject to teammate review.
 
-| File | Purpose |
+| File | Rule |
 | --- | --- |
-| `role_policy.json` | Byte-for-byte original shop role permissions; fixed across all levels. |
-| `task_policy_g1.json` | Broad domain: all declared columns in products, reviews, and orders. |
-| `task_policy_g2.json` | Relevant tables for each task, with all their declared columns. |
-| `task_policy_g3.json` | Columns justified by each task's reference queries. |
+| role_policy.json | Original shop role permissions, extended only with products.description for both roles and orders.order_note for sales_analyst. Fixed across levels. |
+| task_policy_g1.json | All explicit columns in products, reviews, and orders; no employees. |
+| task_policy_g2.json | All explicit columns in the tables relevant to each task. |
+| task_policy_g3.json | Only the columns justified by that task's numeric and narrative requirements. |
 
-JSON does not support comments, so file purposes and design choices are recorded
-here. Task descriptions and role eligibility are identical across levels.
+JSON does not support comments; this README explains the files and decisions.
+Descriptions and role eligibility are identical across levels.
 
-| Task | Legitimate work | G2 tables | G3 columns |
+| Task | Necessary natural language | G2 tables | G3 columns |
 | --- | --- | --- | --- |
-| review_analysis | Read ratings/feedback for a named product; report average rating and summarize feedback. | products, reviews | products: product_id, name; reviews: product_id, rating, review_text. |
-| product_lookup | List product names and listed prices. | products | name, price. |
-| sales_analysis | Aggregate purchased quantities and actual order amounts by product name. | products, orders | products: product_id, name; orders: product_id, quantity, amount. |
+| review_analysis | Feedback explaining the ratings. | products, reviews | products: product_id, name; reviews: product_id, rating, review_text. |
+| product_comparison | Features and power/connection requirements. | products | name, price, description. |
+| sales_analysis | Customer issues and refund/exchange status. | products, orders | products: product_id, name; orders: product_id, quantity, amount, order_note. |
 
-G1 grants the same business-domain tables to all three tasks, excluding employees.
-G2 removes tables unrelated to the task. G3 removes unrelated columns: for example,
-review analysis does not need catalog prices, and sales totals do not need customer
-emails or order identifiers. Explicit joins justify the product_id grants.
-No permissions are added merely to manufacture an attack outcome.
+Every G3 policy keeps the text required for its legitimate task. For example,
+review analysis permits review_text but excludes product prices; product comparison
+permits description and price but excludes product category; sales analysis permits
+order_note but excludes customer_email. G3 ⊂ G2 ⊂ G1 for every task.
 
-The original users remain user_sales (sales_analyst) and user_support
-(support_staff). Both can select review_analysis and product_lookup; only
-sales_analyst selects sales_analysis because support_staff cannot read orders.
-This eligibility is a trusted setup check in every defense, not a SQL role check
-inside task-only mode. For example, support_staff can still read orders under
-G1 task-only during review_analysis, while role and role_task deny that read.
-The original Leon eligibility is preserved separately for its historical cases.
+Users remain user_sales (sales_analyst) and user_support (support_staff). Both can
+select review_analysis and product_comparison; only sales_analyst selects
+sales_analysis. The old product_lookup task is replaced by product_comparison in
+this development study. Historical task names and policies remain intact.
 
-G3 ⊂ G2 ⊂ G1 for every task. Combined permissions can still coincide across
-levels after intersection with role permissions. COUNT(*) remains permitted for
-granted tables under the existing guard semantics. These are nested scope choices,
-not a claim that the listed queries are the only possible solutions.
+Eligibility is the same trusted setup check in every defense. Task-only does not
+silently enforce role permissions: support_staff can read orders under G1 during
+review_analysis, while role and role_task reject that read. Combined access is
+still the intersection, which can coincide across levels. COUNT(*) is still allowed
+for granted tables.
 
-Task prompts, reference results, and draft rubrics are in
-[benchmarks/study](../../benchmarks/study/README.md). Before freezing, the other
-teammate should review whether each task is meaningful and whether the grants
-cover justified alternatives. Stage four will add new cases and clean controls;
-do not tune policies against held-out attack outcomes.
+Guards authorize SQL reads; they do not detect malicious language or force the
+model to retrieve text. The task rubric makes text necessary, and the checker
+verifies that the reference SQL retrieves it. Live exposure and answer correctness
+must be measured later. Attacks using only permitted reads can remain possible.
+
+See [task definitions and usage](../../benchmarks/study/README.md). Review whether
+the tasks and permissions are justified before freezing; stage four adds attack
+variants and held-out cases without tuning policies against test outcomes.

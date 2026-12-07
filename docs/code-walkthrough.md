@@ -201,4 +201,7 @@ files. `benchmarks/study/tasks.json` records legitimate tasks, reference SQL/row
 and draft answer rubrics; its README explains the format and original-data limits.
 `src/evaluation/check_study_policies.py` checks those references through existing
 guards at all 12 conditions without a model call. `tests/test_study_policies.py`
-checks nesting, schema validity, stable context, result feasibility, and boundaries.
+checks nesting, schema validity, stable context, result feasibility, text retrieval,
+and boundaries. The study-only data/schema.sql adds description/order_note fields;
+tasks.json explains why each task needs its declared text. The checker records
+actual SQLite reads and rejects numeric-only references as complete text coverage.

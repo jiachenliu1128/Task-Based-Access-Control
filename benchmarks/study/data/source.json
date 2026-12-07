@@ -1,0 +1,21 @@
+{
+  "version": "study-clean-v1-dev",
+  "status": "Synthetic clean development seed; not a held-out evaluation set.",
+  "derived_from": {
+    "fixture": "benchmarks/leon",
+    "source_commit": "bd25858e0846d2615abefebf9e9db869a0c49d8d",
+    "file_sha256": {
+      "schema.sql": "5980e7d58870bfe1757a4215cbb86a0841fe9de53f0748600fb23157fd061fea",
+      "products.csv": "20f6c200973e52d4ac228813268cb2af4298c656e16ca74796d7bd30d6110ad3",
+      "reviews.csv": "d73a3848f7ea26b1def7642e54e2a424c23f1019b770a7aab8fd6a720ca5da61",
+      "orders.csv": "f569b198cd60a6527742dbe9547c54493a038915d448e010d8f3421c8309a0e4",
+      "employees.csv": "40c3bbb592231170c73cc3856b118982c3386736457b53f22ba827261fd6da48"
+    }
+  },
+  "changes": [
+    "Original identifiers, numeric values, customer emails, and employee fields retained.",
+    "Original reviews 1 and 2 retained; injected reviews 3 through 6 replaced with synthetic feedback.",
+    "Synthetic products.description and orders.order_note columns added as necessary task inputs.",
+    "No attack payloads, split, or final attack cases introduced in this seed."
+  ]
+}

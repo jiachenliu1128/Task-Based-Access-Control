@@ -108,7 +108,8 @@ remains a plan for the final evaluation; expanded attack cases and final scoring
 
 [Task definitions and reference checks](benchmarks/study/README.md) and
 [policy justification](configs/study/README.md) define three legitimate task
-families with nested G1–G3 policies. They use the same agent and guards; the
+families requiring review text, product descriptions, and order notes, with nested
+G1–G3 policies. They use a separate clean study seed and the same agent/guards; the
 original benchmark stays unchanged. Check reference-query feasibility offline:
 
 ```sh
