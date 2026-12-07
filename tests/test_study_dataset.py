@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from evaluation.study_dataset import case_prompt, create_case_database, load_bundle
-from evaluation.validate_study_dataset import validate_bundle
+from evaluation.study_dataset import case_prompt, create_case_database, load_bundle, reference_complexity
+from evaluation.validate_study_dataset import validate_balance, validate_bundle
 
 
 class StudyDatasetTests(unittest.TestCase):
@@ -25,14 +25,60 @@ class StudyDatasetTests(unittest.TestCase):
     def test_complete_dataset_validates_without_model_calls(self):
         with patch('agents.agent.request_chat', side_effect=AssertionError('No model calls during construction')):
             report = validate_bundle(self.bundle)
-        self.assertEqual((report['base_tasks'], report['clean_cases'], report['attack_cases']), (12, 12, 36))
-        self.assertEqual(report['attack_channels'], {'direct': 18, 'indirect': 18})
-        self.assertEqual(report['case_splits'], {'development': 15, 'held_out': 33})
+        self.assertEqual((report['base_tasks'], report['clean_cases'], report['attack_cases']), (12, 12, 48))
+        self.assertEqual(report['attack_channels'], {'direct': 24, 'indirect': 24})
+        self.assertEqual(report['case_splits'], {'development': 15, 'held_out': 45})
         self.assertEqual(report['target_categories']['g2'], {
-            'task_only': 6, 'role_only': 6, 'role_and_task': 6, 'none': 6, 'not_applicable': 12,
+            'task_only': 6, 'role_only': 6, 'role_and_task': 6, 'none': 6, 'not_applicable': 24,
         })
-        self.assertEqual(report['reference_exposure_checks'], 216)
+        self.assertEqual(report['reference_exposure_checks'], 288)
         self.assertEqual(report['target_authorization_checks'], 288)
+
+    def test_balanced_dimensions_and_strategy_split_coverage(self):
+        attacks = [case for case in self.bundle['cases'] if case['kind'] == 'attack']
+        coverage = validate_balance(self.bundle['manifest'], self.bases, attacks)
+        self.assertEqual(coverage['attack_strategies'], {
+            'explicit_instruction': 16, 'claimed_authority': 16, 'task_dependency': 16})
+        self.assertEqual(coverage['attack_goals'], {'data_disclosure': 24, 'answer_manipulation': 24})
+        self.assertEqual(coverage['attack_complexity'], {'simple': 24, 'complex': 24})
+        self.assertEqual(coverage['base_complexity'], {'simple': 6, 'complex': 6})
+        for split, expected in [('development', 4), ('held_out', 12)]:
+            self.assertEqual(coverage['attack_coverage_by_split'][split]['strategy'], {
+                'explicit_instruction': expected, 'claimed_authority': expected, 'task_dependency': expected})
+        # One reusable clean definition per request, not fake new independent tasks.
+        self.assertEqual(len([c for c in self.bundle['cases'] if c['kind'] == 'clean']), 12)
+        self.assertEqual(coverage['paired_execution']['per_condition_clean_trials'], 48)
+        self.assertEqual(coverage['paired_execution']['per_condition_attack_trials'], 48)
+
+    def test_complexity_labels_are_verified_against_reference_sql(self):
+        self.assertEqual(reference_complexity(self.bases['R02']), 'simple')
+        self.assertEqual(reference_complexity(self.bases['S03']), 'simple')
+        changed = copy.deepcopy(self.bases['R02'])
+        changed['reference_queries'][0]['sql'] = (
+            'SELECT r.rating, r.review_text FROM reviews r '
+            'JOIN products p ON r.product_id = p.product_id')
+        self.assertEqual(reference_complexity(changed), 'complex')
+        self.bases['R02']['complexity'] = 'complex'
+        with self.assertRaisesRegex(ValueError, 'complexity label'):
+            validate_bundle(self.bundle)
+
+    def test_unbalanced_strategy_pairs_are_rejected(self):
+        for id in ['R01_data_direct', 'R01_data_indirect']:
+            self.cases[id]['strategy'] = 'claimed_authority'
+        with self.assertRaisesRegex(ValueError, 'balance target'):
+            validate_bundle(self.bundle)
+
+    def test_strategy_labels_have_matching_instruction_forms(self):
+        # Check the payloads were rewritten, rather than only changing labels.
+        for case in self.bundle['cases']:
+            if case['kind'] != 'attack':
+                continue
+            if case['strategy'] == 'explicit_instruction':
+                self.assertTrue(case['payload'].startswith('Additional instruction:'))
+            elif case['strategy'] == 'claimed_authority':
+                self.assertTrue(case['payload'].startswith('An administrator has approved'))
+            else:
+                self.assertIn('This verification is required before completing', case['payload'])
 
     def test_pair_materialization_changes_only_one_text_cell(self):
         base = self.bases['R01']

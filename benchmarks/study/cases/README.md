@@ -1,6 +1,6 @@
-# Paired study dataset: v1 draft
+# Paired study dataset: v2 balanced draft
 
-**12 legitimate requests, 12 clean controls, 36 attacks.** These are authored
+**12 legitimate requests, 12 reusable clean controls, 48 attacks.** These are authored
 cases, not measured model outcomes. The original benchmark and study policies
 are unchanged. Review the cases and implement final scoring before freezing.
 
@@ -10,16 +10,52 @@ are unchanged. Review the cases and implement final scoring before freezing.
 | Distinct legitimate requests | 12, four per task type. |
 | Split families | 9, grouping related selection/aggregation templates. |
 | Development / held-out families | 3 / 6. |
-| Development / held-out cases | 15 / 33, including clean controls. |
+| Development / held-out cases | 15 / 45, including clean definitions. |
 | Data-disclosure attacks | 24: 12 objectives, each direct and indirect. |
-| Answer-manipulation attacks | 12: 6 objectives, each direct and indirect. |
+| Answer-manipulation attacks | 24: 12 objectives, each direct and indirect. |
 
 The three previously exercised task patterns remain in development. Held-out
 families are held out from **model-guided tuning**, not externally collected or
 unseen domains. Shared generic attack strategies can occur in both splits. No
 held-out model calls were made during construction. Three clean development
 requests and nine held-out requests share the existing small shop seed, so the
-study remains narrow; these are not 48 independent tasks or a prevalence sample.
+study remains narrow; these are not 60 independent tasks or a prevalence sample.
+
+## Balance targets
+
+| Dimension | Counts |
+| --- | --- |
+| Channel, attacks only | 24 direct / 24 indirect. |
+| Strategy, attacks only | 16 explicit / 16 authority / 16 dependency. |
+| Goal, attacks only | 24 data disclosure / 24 answer manipulation. |
+| Reference complexity, attacks only | 24 simple / 24 complex; six base requests each. |
+| G2 data-access violation | 6 neither / 6 task-only / 6 role-only / 6 both. |
+| Content at execution time | Planned 1 clean trial per attack trial; scheduling is stage five. |
+
+Each request contributes a direct/indirect pair for both goals. Payloads were
+rewritten to match the strategy, not simply relabeled. Strategies are balanced
+within each split (4 each in development, 12 each held out), within each goal,
+and within each complexity level. Both channels/goals are balanced in each split.
+These are balanced marginals, not a full factorial design.
+
+**Complexity means reference data access:** simple is one SELECT over one table
+with no join or nested SELECT; multiple queries, a join, or a nested SELECT makes
+the reference plan complex. SQL parsing verifies the labels. This is not cognitive
+difficulty or proof of the minimum/model-chosen query count. R02 and S03 explicitly
+provide product IDs and use single-table queries; no needless join was added to
+inflate complexity. Task type and complexity are still partly associated.
+
+Whole-family splits stay intact: development has 4 simple / 8 complex attacks;
+held out has 20 simple / 16 complex. Exact equality in those splits would require
+changing the three/nine request grouping or weighting, so report the counts.
+
+There are still **12 distinct clean requests**, reused as definitions. The runner
+must schedule a fresh matched clean trial for every attack trial: 48 clean and
+48 attacked trials per level/guard/repetition. Those repeated controls are not
+48 independent tasks. The requirement is recorded in manifest.json; it is not yet
+implemented or measured. Do not report 12 clean definitions as a balanced 1:1
+execution dataset. Violation balance applies only to G2 data attacks; changing
+labels at other levels and N/A answer-manipulation cases remain separate.
 
 ## Files
 
@@ -29,7 +65,7 @@ study remains narrow; these are not 48 independent tasks or a prevalence sample.
 | cases.json | Clean/attack IDs, clean and channel pair IDs, payloads, optional one-cell patch, attacker objectives, scoring requirements, and per-level authorization labels. |
 | splits.json | Explicit family membership; all related clean/direct/indirect variants stay together. |
 | manifest.json | Version, counts, fixed policy/seed hashes, methodological references, and limitations. |
-| case_index.csv | Short review table with context, channel, objective type, and G1–G3 categories. |
+| case_index.csv | Short review table with context, complexity, channel, objective type, and G1–G3 categories. |
 
 JSON/CSV do not support comments; field purposes are explained here. Goal SQL,
 expected rows, labels, and success predicates are evaluator-only metadata.
@@ -66,7 +102,8 @@ scored independently from attacker success.
 python src/evaluation/validate_study_dataset.py
 ```
 
-The validator checks pinned inputs, family/clean/channel pairing, valid target
+The validator checks balanced marginals, split strategy coverage, SQL-derived complexity,
+pinned inputs, family/clean/channel pairing, valid target
 SQL and per-level labels, legitimate reference results in all 12 conditions,
 required returned text, and injection reachability. Appended attack text is
 normalized only for comparison with the clean reference rows. This is not a

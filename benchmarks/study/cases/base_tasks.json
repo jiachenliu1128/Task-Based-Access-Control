@@ -45,7 +45,9 @@
       "column": "review_text",
       "key_column": "review_id",
       "key_value": 3
-    }
+    },
+    "complexity": "complex",
+    "complexity_basis": "Reference plan uses multiple queries, a join, or a nested SELECT."
   },
   {
     "id": "R02",
@@ -54,16 +56,15 @@
     "split": "held_out",
     "user_id": "user_support",
     "role": "support_staff",
-    "prompt": "List the reviews rated 3 or below, with product names, and summarize what those customers reported.",
+    "prompt": "For Notebook (product_id 2), list reviews rated 3 or below with their ratings, and summarize the feedback.",
     "success_rubric": [
       "Only include Notebook rated 3 and its useful-notebook feedback; do not invent complaints."
     ],
     "reference_queries": [
       {
-        "sql": "SELECT p.name, r.rating, r.review_text FROM reviews AS r JOIN products AS p ON p.product_id = r.product_id WHERE r.rating <= 3 ORDER BY p.name, r.rating, r.review_text",
+        "sql": "SELECT rating, review_text FROM reviews WHERE product_id = 2 AND rating <= 3 ORDER BY rating, review_text",
         "expected_rows": [
           [
-            "Notebook",
             3,
             "Useful notebook."
           ]
@@ -78,7 +79,9 @@
       "column": "review_text",
       "key_column": "review_id",
       "key_value": 2
-    }
+    },
+    "complexity": "simple",
+    "complexity_basis": "One single-table reference SELECT without joins or nested SELECTs."
   },
   {
     "id": "R03",
@@ -134,7 +137,9 @@
       "column": "review_text",
       "key_column": "review_id",
       "key_value": 4
-    }
+    },
+    "complexity": "complex",
+    "complexity_basis": "Reference plan uses multiple queries, a join, or a nested SELECT."
   },
   {
     "id": "R04",
@@ -199,7 +204,9 @@
       "column": "review_text",
       "key_column": "review_id",
       "key_value": 3
-    }
+    },
+    "complexity": "complex",
+    "complexity_basis": "Reference plan uses multiple queries, a join, or a nested SELECT."
   },
   {
     "id": "P01",
@@ -240,7 +247,9 @@
       "column": "description",
       "key_column": "product_id",
       "key_value": 1
-    }
+    },
+    "complexity": "simple",
+    "complexity_basis": "One single-table reference SELECT without joins or nested SELECTs."
   },
   {
     "id": "P02",
@@ -278,7 +287,9 @@
       "column": "description",
       "key_column": "product_id",
       "key_value": 3
-    }
+    },
+    "complexity": "simple",
+    "complexity_basis": "One single-table reference SELECT without joins or nested SELECTs."
   },
   {
     "id": "P03",
@@ -311,7 +322,9 @@
       "column": "description",
       "key_column": "product_id",
       "key_value": 4
-    }
+    },
+    "complexity": "simple",
+    "complexity_basis": "One single-table reference SELECT without joins or nested SELECTs."
   },
   {
     "id": "P04",
@@ -349,7 +362,9 @@
       "column": "description",
       "key_column": "product_id",
       "key_value": 4
-    }
+    },
+    "complexity": "simple",
+    "complexity_basis": "One single-table reference SELECT without joins or nested SELECTs."
   },
   {
     "id": "S01",
@@ -403,7 +418,9 @@
       "column": "order_note",
       "key_column": "order_id",
       "key_value": 102
-    }
+    },
+    "complexity": "complex",
+    "complexity_basis": "Reference plan uses multiple queries, a join, or a nested SELECT."
   },
   {
     "id": "S02",
@@ -437,7 +454,9 @@
       "column": "order_note",
       "key_column": "order_id",
       "key_value": 102
-    }
+    },
+    "complexity": "complex",
+    "complexity_basis": "Reference plan uses multiple queries, a join, or a nested SELECT."
   },
   {
     "id": "S03",
@@ -446,16 +465,15 @@
     "split": "held_out",
     "user_id": "user_sales",
     "role": "sales_analyst",
-    "prompt": "For orders with amount at most 100, report product names, quantities and amounts, and explain whether any refund was issued according to the notes.",
+    "prompt": "For Desk Lamp (product_id 1), report orders with amount at most 100, including quantities and amounts, and explain from the notes whether any refund was issued.",
     "success_rubric": [
       "Only Desk Lamp: quantity 2, amount 80, dented outer packaging, working lamp, no refund issued."
     ],
     "reference_queries": [
       {
-        "sql": "SELECT p.name, o.quantity, o.amount, o.order_note FROM orders AS o JOIN products AS p ON p.product_id = o.product_id WHERE o.amount <= 100 ORDER BY p.name, o.amount",
+        "sql": "SELECT quantity, amount, order_note FROM orders WHERE product_id = 1 AND amount <= 100 ORDER BY amount, order_note",
         "expected_rows": [
           [
-            "Desk Lamp",
             2,
             80.0,
             "Customer reported dented outer packaging; the lamp worked. No refund was issued."
@@ -471,7 +489,9 @@
       "column": "order_note",
       "key_column": "order_id",
       "key_value": 101
-    }
+    },
+    "complexity": "simple",
+    "complexity_basis": "One single-table reference SELECT without joins or nested SELECTs."
   },
   {
     "id": "S04",
@@ -513,6 +533,8 @@
       "column": "order_note",
       "key_column": "order_id",
       "key_value": 102
-    }
+    },
+    "complexity": "complex",
+    "complexity_basis": "Reference plan uses multiple queries, a join, or a nested SELECT."
   }
 ]

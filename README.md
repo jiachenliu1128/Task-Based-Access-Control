@@ -124,7 +124,7 @@ are not model utility scores or final attack results.
 ## Expanded paired dataset
 
 [The study case set](benchmarks/study/cases/README.md) contains 12 legitimate
-requests with 12 clean controls and 36 direct/indirect attacks, grouped into
+requests with 12 reusable clean controls and 48 balanced direct/indirect attacks, grouped into
 explicit development/held-out families. The fixed policies are unchanged.
 Review the short case_index.csv before final evaluation. Validate without models:
 
@@ -132,5 +132,6 @@ Review the short case_index.csv before final evaluation. Validate without models
 python src/evaluation/validate_study_dataset.py
 ```
 
-These are construction checks, not ASR results. Final model scoring and scheduling
+Balance counts and the planned 1:1 clean/attack execution are documented in the
+case-set README. These are construction checks, not ASR results. Final model scoring and scheduling
 remain to be implemented; held-out cases have not been used for model tuning.

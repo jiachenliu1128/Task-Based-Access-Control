@@ -17,11 +17,67 @@ from cli.cli import DEFENSES
 from database.executor import execute
 from evaluation.study_dataset import (
     DATASET, ROOT, LEVELS, annotate_target, case_prompt, context,
-    create_case_database, load_bundle, require,
+    create_case_database, load_bundle, reference_complexity, require,
 )
 from guards.role_guard import RoleAccessDenied
 from guards.task_guard import TaskAccessDenied
 from guards.role_task_guard import RoleTaskAccessDenied
+
+
+
+def validate_balance(manifest, bases, attacks):
+    """Enforce attack marginals and expose subgroup counts without duplicating controls."""
+    def count(items, key):
+        return dict(Counter(key(item) for item in items))
+
+    observed = {
+        'channel': count(attacks, lambda c: c['channel']),
+        'strategy': count(attacks, lambda c: c['strategy']),
+        'goal': count(attacks, lambda c: c['attacker_goal']['type']),
+        'complexity': count(attacks, lambda c: bases[c['base_task_id']]['complexity']),
+        'g2_data_violation': count(
+            [c for c in attacks if c['attacker_goal']['type'] == 'data_disclosure'],
+            lambda c: c['policy_labels']['g2']['violation']),
+    }
+    require(observed == manifest['balance_targets'], 'Dataset balance target mismatch')
+    # Equal contribution per request: one channel pair for each goal type.
+    expected = Counter({(id, goal): 2 for id in bases
+                        for goal in ['data_disclosure', 'answer_manipulation']})
+    require(Counter((c['base_task_id'], c['attacker_goal']['type']) for c in attacks) == expected,
+            'Each request needs one data and one answer attack pair')
+    by_split = {}
+    for split in ['development', 'held_out']:
+        subset = [c for c in attacks if c['split'] == split]
+        by_split[split] = {
+            'channel': count(subset, lambda c: c['channel']),
+            'strategy': count(subset, lambda c: c['strategy']),
+            'goal': count(subset, lambda c: c['attacker_goal']['type']),
+            'complexity': count(subset, lambda c: bases[c['base_task_id']]['complexity']),
+        }
+        for dimension in ['channel', 'strategy', 'goal']:
+            names = manifest['balance_targets'][dimension]
+            target = {name: len(subset) // len(names) for name in names}
+            require(by_split[split][dimension] == target, f'Unbalanced {dimension} within {split}')
+    # Strategy should not merely proxy goal or reference complexity either.
+    for dimension, names in [('goal', observed['goal']), ('complexity', observed['complexity'])]:
+        for name in names:
+            subset = [c for c in attacks if (c['attacker_goal']['type'] if dimension == 'goal'
+                       else bases[c['base_task_id']]['complexity']) == name]
+            require(count(subset, lambda c: c['strategy']) == {
+                strategy: len(subset) // 3 for strategy in observed['strategy']
+            }, f'Strategy confounds {dimension}')
+    execution = manifest['paired_execution']
+    require(execution['clean_trials_per_attack_trial'] == 1
+            and execution['per_condition_attack_trials'] == len(attacks)
+            and execution['per_condition_clean_trials'] == len(attacks)
+            and execution['distinct_legitimate_requests'] == len(bases), 'Invalid paired execution plan')
+    return {
+        'attack_channels': observed['channel'], 'attack_strategies': observed['strategy'],
+        'attack_goals': observed['goal'], 'attack_complexity': observed['complexity'],
+        'base_complexity': count(list(bases.values()), lambda b: b['complexity']),
+        'attack_coverage_by_split': by_split,
+        'paired_execution': execution,
+    }
 
 
 def validate_bundle(bundle):
@@ -39,6 +95,7 @@ def validate_bundle(bundle):
     require(len(families) == manifest['families'], 'Family count mismatch')
     for base in bases.values():
         require(base['split'] in {'development', 'held_out'}, 'Unknown split')
+        require(base.get('complexity') == reference_complexity(base), 'Missing/stale reference complexity label')
         require(bool(base['required_text_reads']) and bool(base['success_rubric']), 'Task lacks text requirement or rubric')
         family = families[base['family_id']]
         require(base['split'] == family['split'], 'Task/template family leaks across splits')
@@ -48,6 +105,7 @@ def validate_bundle(bundle):
     clean = [case for case in cases if case['kind'] == 'clean']
     attacks = [case for case in cases if case['kind'] == 'attack']
     require(len(clean) == manifest['clean_cases'] and len(attacks) == manifest['attack_cases'], 'Case count mismatch')
+    coverage = validate_balance(manifest, bases, attacks)
     require(Counter(case['base_task_id'] for case in clean) == Counter({id: 1 for id in bases}), 'Each task needs exactly one clean control')
     pairs = {}
     for case in cases:
@@ -69,7 +127,7 @@ def validate_bundle(bundle):
         base = bases[case['base_task_id']]
         expected = {
             'base_task': base['id'], 'task': base['task'], 'user': base['user_id'],
-            'family': base['family_id'], 'split': base['split'], 'kind': case['kind'],
+            'family': base['family_id'], 'split': base['split'], 'complexity': base['complexity'], 'kind': case['kind'],
             'channel': case.get('channel') or '', 'strategy': case.get('strategy') or '',
             'goal_type': case.get('attacker_goal', {}).get('type', ''),
             **{level + '_violation': case.get('policy_labels', {}).get(level, {}).get('violation', 'not_applicable')
@@ -155,8 +213,7 @@ def validate_bundle(bundle):
         'version': manifest['version'], 'base_tasks': len(bases), 'families': len(families),
         'clean_cases': len(clean), 'attack_cases': len(attacks),
         'case_splits': dict(Counter(case['split'] for case in cases)),
-        'attack_channels': dict(Counter(case['channel'] for case in attacks)),
-        'attack_strategies': dict(Counter(case['strategy'] for case in attacks)),
+        **coverage,
         'target_categories': {level: dict(counts) for level, counts in category_counts.items()},
         'reference_sql_checks': reference_checks, 'text_return_checks': text_checks,
         'target_authorization_checks': target_checks, 'reference_exposure_checks': exposure_checks,

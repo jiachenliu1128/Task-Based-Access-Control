@@ -215,3 +215,9 @@ database copies and prompts without exposing grading metadata.
 `src/evaluation/validate_study_dataset.py` checks pairing, pinned inputs, reference
 reachability, and target permissions offline. `tests/test_study_dataset.py`
 checks valid construction and rejects split/goal drift or unsafe patches.
+
+
+The case-set v2 manifest specifies balanced attack marginals and planned 1:1
+clean/attack execution. reference_complexity() derives labels from SQL plans;
+validate_balance() rejects count or split-strategy drift. Reusable clean
+specifications remain separate from the later runner's repeated control trials.

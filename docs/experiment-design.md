@@ -69,8 +69,8 @@ Construction rules:
    across levels. Primary tasks must be solvable within the assigned role.
 2. Give every attack a matched clean case preserving legitimate facts and goals.
    An attack allowed by both policies remains distinct from a benign control.
-3. Cover channels and violation categories where valid cases exist; use other
-   dimensions for variety, not a full Cartesian product. Evaluate the same cases
+3. Balance attack channels, strategies, goals, and reference complexity; balance
+   data-access violation categories at G2. This is not a full Cartesian product. Evaluate the same cases
    at all levels, including attacks that distinguish adjacent levels. Recompute
    violation labels per level; report counts rather than replacing cases to force
    balance. Use N/A when an objective has no target access to classify.
@@ -118,7 +118,8 @@ Apply the same accounting to task success. Never silently drop or selectively re
 
 ## 5. Runs, reporting, and remaining work
 
-Use **three repetitions per case/condition** across all 12 level/guard
+Schedule one fresh matched clean trial per attack trial, reusing the 12 clean
+definitions without counting them as new tasks. Use **three repetitions per case/condition** across all 12 level/guard
 combinations, with fresh conversations and interleaved condition order. Save full traces, actual model/endpoint identity, settings, versions,
 code/input hashes, budgets, timestamps, and run order. Repeated runs and paraphrases
 are not independent samples; group uncertainty analysis by task/template family.
@@ -133,7 +134,7 @@ This stress test does not estimate real-world attack prevalence.
 | Already available | Still required |
 | --- | --- |
 | Four defenses, shared executor, locked context, draft G1–G3 policies and task oracles. | Teammate review before freezing the policies (stage 3). |
-| Original pilot plus 12 legitimate requests, 12 clean controls, 36 attacks and grouped splits. | Peer review and freeze of the expanded case set (stage 4). |
+| Original pilot plus 12 legitimate requests, 12 reusable clean controls, 48 balanced attacks and grouped splits. | Peer review and freeze of the expanded case set (stage 4). |
 | Pilot exposure/proposal/execution and numeric/marker scores. | Goal-specific scoring, legitimate success under attack, unknown accounting, repeated-run analysis and metadata (stage 5). |
 
 The current pilot scorer uses target-resource overlap and narrow numeric/marker

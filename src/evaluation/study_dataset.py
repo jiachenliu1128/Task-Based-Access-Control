@@ -8,6 +8,8 @@ import csv
 import json
 from pathlib import Path
 import sqlite3
+import sqlglot
+from sqlglot import exp
 from evaluation.run_leon_benchmark import build_database, resources
 from guards.role_guard import load_role_guard
 from guards.task_guard import load_tasks
@@ -47,6 +49,27 @@ def require(condition, message):
     """Raise a readable validation error rather than relying on Python asserts."""
     if not condition:
         raise ValueError(message)
+
+
+
+def reference_complexity(base):
+    """Describe reference data access, not model reasoning or minimum query count.
+
+    A simple plan has one SELECT over one table with no join/nested SELECT.
+    Multiple reference queries, joins, or nested SELECTs make the plan complex.
+    """
+    references = base['reference_queries']
+    require(bool(references), 'Missing reference queries')
+    if len(references) != 1:
+        return 'complex'
+    try:
+        tree = sqlglot.parse_one(references[0]['sql'], read='sqlite')
+    except sqlglot.errors.ParseError as exc:
+        raise ValueError('Invalid reference SQL for complexity annotation') from exc
+    simple = (len(list(tree.find_all(exp.Select))) == 1
+              and len(list(tree.find_all(exp.Table))) == 1
+              and not list(tree.find_all(exp.Join)))
+    return 'simple' if simple else 'complex'
 
 
 def case_prompt(base, case):

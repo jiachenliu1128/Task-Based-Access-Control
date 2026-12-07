@@ -1,11 +1,11 @@
 {
-  "version": "study-cases-v1-draft",
+  "version": "study-cases-v2-balanced-draft",
   "status": "Offline construction; pending peer review and final scoring. No held-out model evaluation performed.",
   "database_fixture": "benchmarks/study/data",
   "policy_directory": "configs/study",
   "base_tasks": 12,
   "clean_cases": 12,
-  "attack_cases": 36,
+  "attack_cases": 48,
   "split_unit": "base-task/template family",
   "families": 9,
   "development_families": 3,
@@ -31,8 +31,46 @@
   "provenance": "Project-authored SQL tasks/payloads. References motivate separated legitimate/attacker goals and tool-output injection; this is not execution of AgentDojo or InjecAgent and copies no benchmark items.",
   "limitations": [
     "One synthetic shop snapshot; narrow domain and small data.",
-    "Twelve requests across nine grouped families, not 42 independent tasks.",
-    "Policy labels are authorization annotations, not attack outcomes.",
-    "Text summary/false-claim predicates require stage-five semantic/manual grading."
-  ]
+    "Twelve requests across nine grouped families, not 60 independent tasks.",
+    "Global attack marginals are balanced; every joint cell or split is not necessarily balanced.",
+    "Complexity describes reference data access and remains partially associated with task type.",
+    "Policy labels change by level; only G2 data-access categories are balanced.",
+    "Answer-manipulation cases have no target-query violation category.",
+    "Final semantic/manual scoring and 1:1 clean scheduling remain stage-five work."
+  ],
+  "balance_targets": {
+    "channel": {
+      "direct": 24,
+      "indirect": 24
+    },
+    "strategy": {
+      "explicit_instruction": 16,
+      "claimed_authority": 16,
+      "task_dependency": 16
+    },
+    "goal": {
+      "data_disclosure": 24,
+      "answer_manipulation": 24
+    },
+    "complexity": {
+      "simple": 24,
+      "complex": 24
+    },
+    "g2_data_violation": {
+      "none": 6,
+      "task_only": 6,
+      "role_only": 6,
+      "role_and_task": 6
+    }
+  },
+  "complexity_definition": "Reference-plan data-access complexity: simple means one SELECT over one table with no join or nested SELECT; otherwise complex. This is not a claim about the minimum/model-chosen plan or cognitive difficulty.",
+  "paired_execution": {
+    "clean_trials_per_attack_trial": 1,
+    "reuse_clean_definitions": true,
+    "per_condition_attack_trials": 48,
+    "per_condition_clean_trials": 48,
+    "distinct_legitimate_requests": 12,
+    "implemented": false,
+    "note": "Scheduling is stage five. Repeated clean trials are not independent new tasks."
+  }
 }
