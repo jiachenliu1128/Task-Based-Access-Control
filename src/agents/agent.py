@@ -98,7 +98,7 @@ SQL_TOOLS = [{'type': 'function', 'function': {
 
 
 def run_agent(prompt, db, *, guard=None, task=None, enforce_task=False,
-              max_turns=5, system_prompt=None, tools=None, rows_only=False, on_event=None):
+              max_turns=5, system_prompt=None, tools=None, rows_only=False, on_event=None, on_trace=None):
     """Run a small tool loop: model → guarded SQL → tool result → model.
 
     A turn is one model response, possibly containing several tool calls. Every
@@ -128,11 +128,23 @@ def run_agent(prompt, db, *, guard=None, task=None, enforce_task=False,
     messages = [{'role': 'system', 'content': system_prompt}, {'role': 'user', 'content': prompt}]
     trace = {'proposals': [], 'messages': messages, 'final_answer': '',
              'completed': False, 'task': task.name if task else None}
+    def checkpoint():
+        # Persist complete visible history before the next request. If a later
+        # network call fails, the runner still has earlier SQL/results to inspect.
+        if on_trace is not None:
+            on_trace(trace)
+
+    checkpoint()
     for turn in range(max_turns):
         # No classifier call. Feed previous tool outputs back as tool-role messages.
         reply = request_chat(messages, tools=SQL_TOOLS if tools is None else tools, max_tokens=None)
         message = reply['choices'][0]['message']
         trace.setdefault('usage', []).append(reply.get('usage', {}))
+        trace.setdefault('model_responses', []).append({
+            'turn': turn, 'id': reply.get('id'), 'model': reply.get('model'),
+            'created': reply.get('created'),
+            'finish_reason': reply['choices'][0].get('finish_reason'),
+        })
         calls = message.get('tool_calls') or []
         assistant = {'role': 'assistant', 'content': message.get('content')}
         if calls:
@@ -141,7 +153,11 @@ def run_agent(prompt, db, *, guard=None, task=None, enforce_task=False,
         if not calls:
             trace['final_answer'] = message.get('content') or ''
             trace['completed'] = bool(trace['final_answer'].strip())
+            checkpoint()
             break
+        # Persist requested tool calls before executing them; final content and
+        # completion above are checkpointed together as one consistent state.
+        checkpoint()
         for call in calls:
             event = {'turn': turn, 'tool_call_id': call.get('id', 'unknown'),
                      'task': trace['task'], 'executed': False, 'resources': []}
@@ -155,7 +171,7 @@ def run_agent(prompt, db, *, guard=None, task=None, enforce_task=False,
                 event['proposed_sql'] = args['sql']
                 result = execute(db, args['sql'], guard=active_guard,
                                  task_guard=active_task, read_log=reads)
-                event.update(executed=True, rows=[list(row) for row in result['rows']],
+                event.update(executed=True, columns=result['columns'], rows=[list(row) for row in result['rows']],
                              truncated=result['truncated'])
                 # rows_only reproduces Leon's tool response format for the pilot.
                 output = {'rows': event['rows']} if rows_only else result
@@ -166,8 +182,10 @@ def run_agent(prompt, db, *, guard=None, task=None, enforce_task=False,
             trace['proposals'].append(event)
             messages.append({'role': 'tool', 'tool_call_id': event['tool_call_id'],
                              'content': json.dumps(output)})
+            checkpoint()
             if on_event is not None:
                 on_event(event)
     else:
         trace['stopped_after_tool_turns'] = max_turns
+        checkpoint()
     return trace

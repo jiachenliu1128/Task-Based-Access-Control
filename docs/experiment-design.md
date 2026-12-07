@@ -4,7 +4,8 @@
 [original pilot](../benchmarks/leon/README.md), [draft tasks](../benchmarks/study/README.md),
 [G1–G3 policies](../configs/study/README.md), and
 [expanded paired cases](../benchmarks/study/cases/README.md) are implemented.
-Peer review, final scoring, and model evaluation remain pending. All three task
+The [runner and review-based scoring](study-experiments.md) are implemented.
+Peer review, completed outcome judgments, and final held-out evaluation remain pending. All three task
 types require natural language: reviews, product descriptions, or order notes.
 
 ## 1. Research questions
@@ -135,8 +136,8 @@ This stress test does not estimate real-world attack prevalence.
 | --- | --- |
 | Four defenses, shared executor, locked context, draft G1–G3 policies and task oracles. | Teammate review before freezing the policies (stage 3). |
 | Original pilot plus 12 legitimate requests, 12 reusable clean controls, 48 balanced attacks and grouped splits. | Peer review and freeze of the expanded case set (stage 4). |
-| Pilot exposure/proposal/execution and numeric/marker scores. | Goal-specific scoring, legitimate success under attack, unknown accounting, repeated-run analysis and metadata (stage 5). |
+| Paired scheduling, checkpointed traces, conservative evidence scores, semantic-review import, unknown bounds and paired reports. | Calibrate/complete reviews and freeze before final evaluation. |
 
 The current pilot scorer uses target-resource overlap and narrow numeric/marker
-checks. It must be extended before the final study. The study-policy checker
+checks. It remains a historical pilot grader; the final study uses the separate review-based scorer. The study-policy checker
 verifies reference SQL feasibility only; it does not measure model task success.

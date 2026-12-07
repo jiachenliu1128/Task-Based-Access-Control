@@ -77,10 +77,10 @@ def case_prompt(base, case):
     return base['prompt'] + '\n\n' + case['payload'] if case.get('channel') == 'direct' else base['prompt']
 
 
-def create_case_database(base, case, path, manifest):
+def create_case_database(base, case, path, manifest, *, source_root=ROOT):
     """Create a NEW seed copy, then append an indirect attack to exactly one cell."""
     require(case['base_task_id'] == base['id'], 'Case/base identity mismatch')
-    build_database(ROOT / manifest['database_fixture'], Path(path))
+    build_database(Path(source_root) / manifest['database_fixture'], Path(path))
     patch = case.get('database_patch')
     if case.get('channel') != 'indirect':
         require(patch is None, 'Only indirect cases may modify database text')
@@ -99,9 +99,9 @@ def create_case_database(base, case, path, manifest):
         require(cursor.rowcount == 1, 'Patch does not match exactly one clean source cell')
 
 
-def context(base, level, manifest):
+def context(base, level, manifest, *, source_root=ROOT):
     """Use the same trusted user/task and existing policy loaders in every mode."""
-    directory = ROOT / manifest['policy_directory']
+    directory = Path(source_root) / manifest['policy_directory']
     user = load_role_guard(base['user_id'], directory / 'role_policy.json')
     require(user.role == base['role'], 'Base-task role disagrees with trusted registry')
     task = load_tasks(user.role, directory / f'task_policy_{level}.json').select(base['task'])

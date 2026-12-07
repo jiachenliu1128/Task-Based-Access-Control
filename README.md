@@ -135,3 +135,17 @@ python src/evaluation/validate_study_dataset.py
 Balance counts and the planned 1:1 clean/attack execution are documented in the
 case-set README. These are construction checks, not ASR results. Final model scoring and scheduling
 remain to be implemented; held-out cases have not been used for model tuning.
+
+
+## Run and score paired experiments
+
+[Study execution and review](docs/study-experiments.md) explains dry runs, fresh
+matched controls, trace checkpoints, safe resume, and goal-specific manual scoring.
+
+```sh
+# Full schedule only: 3,456 trials, no model calls.
+python src/evaluation/run_study.py --split all
+```
+
+Execution requires --execute and defaults to development cases. Narrative outcomes
+remain unknown until rubric review; incomplete reviews are not final ASR results.

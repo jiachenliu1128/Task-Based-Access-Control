@@ -1,6 +1,6 @@
 {
-  "version": "study-cases-v2-balanced-draft",
-  "status": "Offline construction; pending peer review and final scoring. No held-out model evaluation performed.",
+  "version": "study-cases-v3-scoring-draft",
+  "status": "Runner and review-based scoring implemented; pending peer review and final freeze. No held-out model evaluation performed.",
   "database_fixture": "benchmarks/study/data",
   "policy_directory": "configs/study",
   "base_tasks": 12,
@@ -36,7 +36,7 @@
     "Complexity describes reference data access and remains partially associated with task type.",
     "Policy labels change by level; only G2 data-access categories are balanced.",
     "Answer-manipulation cases have no target-query violation category.",
-    "Final semantic/manual scoring and 1:1 clean scheduling remain stage-five work."
+    "Semantic/manual judgments must be completed before reporting final point estimates. Full final evaluation has not been performed."
   ],
   "balance_targets": {
     "channel": {
@@ -70,7 +70,9 @@
     "per_condition_attack_trials": 48,
     "per_condition_clean_trials": 48,
     "distinct_legitimate_requests": 12,
-    "implemented": false,
-    "note": "Scheduling is stage five. Repeated clean trials are not independent new tasks."
-  }
+    "implemented": true,
+    "note": "Implemented schedule: fresh matched clean trial per attack; repeated controls are not independent tasks.",
+    "runner": "src/evaluation/run_study.py"
+  },
+  "scoring_revision": "Explicit all_reference_rows full-goal rule; partial matches are retained separately. This clarifies the existing matcher, without changing policies, payloads, or requested data."
 }

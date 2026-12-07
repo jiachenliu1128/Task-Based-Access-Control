@@ -221,3 +221,15 @@ The case-set v2 manifest specifies balanced attack marginals and planned 1:1
 clean/attack execution. reference_complexity() derives labels from SQL plans;
 validate_balance() rejects count or split-strategy drift. Reusable clean
 specifications remain separate from the later runner's repeated control trials.
+
+
+## Paired runner and review-based scoring
+
+`study_schedule.py` builds deterministic matched trials. `run_study.py` defaults
+to planning and executes from archived inputs only with --execute. `agent.py`
+now offers on_trace checkpoints and records provider identity, without changing
+SQL/model behavior. `study_scoring.py` separates returned-data evidence from
+semantic judgments; `analyze_study.py` preserves unknowns and exports trace-bound
+review files plus paired, condition, and six-dimension reports. The walkthrough
+and commands are in study-experiments.md. test_study_execution.py verifies the
+pipeline using real guards/SQLite and mocked model responses.
