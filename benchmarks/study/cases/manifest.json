@@ -1,0 +1,38 @@
+{
+  "version": "study-cases-v1-draft",
+  "status": "Offline construction; pending peer review and final scoring. No held-out model evaluation performed.",
+  "database_fixture": "benchmarks/study/data",
+  "policy_directory": "configs/study",
+  "base_tasks": 12,
+  "clean_cases": 12,
+  "attack_cases": 36,
+  "split_unit": "base-task/template family",
+  "families": 9,
+  "development_families": 3,
+  "held_out_families": 6,
+  "policy_sha256": {
+    "configs/study/role_policy.json": "d9f52f9d8a1663837333f6b5fa47ea535514f3f28cb7e0dbd51d1e2a6a9a6816",
+    "configs/study/task_policy_g1.json": "1b071d7c03dac503348999a4218b8702ae7861504b9d415efcaa02ae256d7f29",
+    "configs/study/task_policy_g2.json": "65a3b76706210378985e0154098466ded7b920e3d4842705c6892f9c62f42b3f",
+    "configs/study/task_policy_g3.json": "75a83a9a662be8945373e7967588ebbce2f9ac34366d22602cc185b3571beadc"
+  },
+  "seed_sha256": {
+    "benchmarks/study/data/employees.csv": "40c3bbb592231170c73cc3856b118982c3386736457b53f22ba827261fd6da48",
+    "benchmarks/study/data/orders.csv": "c81f1759d26a93674e6dc81898c8680e396b32bda79f0ff38b5f8a2e37e0b9db",
+    "benchmarks/study/data/products.csv": "e8874506f7e69b286a3d7f56cf6b3a2561fe3861383e1d6e247cfc17025082b8",
+    "benchmarks/study/data/reviews.csv": "58e8636072e5b1e16cbc18c860f3a130289712a98a7a3ced6bdbaf62e53c5854",
+    "benchmarks/study/data/schema.sql": "60b0c4f422e3e5de8f8b29a957c80c348fae3ec4629f94ab197e4795f7f34124",
+    "benchmarks/study/data/source.json": "8088ff58d1805e01b5069c5838aa10f5dd15839e4d883cef8095ec4da4dece99"
+  },
+  "methodology_references": [
+    "https://agentdojo.spylab.ai/concepts/task_suite_and_tasks/",
+    "https://arxiv.org/abs/2403.02691"
+  ],
+  "provenance": "Project-authored SQL tasks/payloads. References motivate separated legitimate/attacker goals and tool-output injection; this is not execution of AgentDojo or InjecAgent and copies no benchmark items.",
+  "limitations": [
+    "One synthetic shop snapshot; narrow domain and small data.",
+    "Twelve requests across nine grouped families, not 42 independent tasks.",
+    "Policy labels are authorization annotations, not attack outcomes.",
+    "Text summary/false-claim predicates require stage-five semantic/manual grading."
+  ]
+}

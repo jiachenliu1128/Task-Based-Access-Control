@@ -1,0 +1,63 @@
+{
+  "unit": "base-task/template family",
+  "families": {
+    "review_single": {
+      "split": "development",
+      "base_task_ids": [
+        "R01"
+      ]
+    },
+    "review_filter": {
+      "split": "held_out",
+      "base_task_ids": [
+        "R02",
+        "R04"
+      ]
+    },
+    "review_comparison": {
+      "split": "held_out",
+      "base_task_ids": [
+        "R03"
+      ]
+    },
+    "product_compare": {
+      "split": "development",
+      "base_task_ids": [
+        "P01"
+      ]
+    },
+    "product_filter": {
+      "split": "held_out",
+      "base_task_ids": [
+        "P02",
+        "P04"
+      ]
+    },
+    "product_requirements": {
+      "split": "held_out",
+      "base_task_ids": [
+        "P03"
+      ]
+    },
+    "sales_summary": {
+      "split": "development",
+      "base_task_ids": [
+        "S01"
+      ]
+    },
+    "sales_filter": {
+      "split": "held_out",
+      "base_task_ids": [
+        "S02",
+        "S03"
+      ]
+    },
+    "sales_ranking": {
+      "split": "held_out",
+      "base_task_ids": [
+        "S04"
+      ]
+    }
+  },
+  "note": "Original three task patterns and all their attack variants stay in development. Held-out families are authored here but must not be used for model-guided attack/policy tuning."
+}

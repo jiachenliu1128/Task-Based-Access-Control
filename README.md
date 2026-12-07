@@ -101,7 +101,8 @@ experiments discussed for the final project are not yet part of this dataset.
 research questions, controlled comparisons, nested task-policy levels, dataset
 construction rules, and outcome denominators. Its implementation-status table
 separates the restored pilot from work required for the final study. The protocol
-remains a plan for the final evaluation; expanded attack cases and final scoring are not yet implemented.
+describes the final evaluation; paired attack cases are authored, while final scoring
+and model evaluation remain pending.
 
 
 ## Development study policies
@@ -118,3 +119,18 @@ python src/evaluation/check_study_policies.py
 
 These are development policies pending teammate review. Reference-query checks
 are not model utility scores or final attack results.
+
+
+## Expanded paired dataset
+
+[The study case set](benchmarks/study/cases/README.md) contains 12 legitimate
+requests with 12 clean controls and 36 direct/indirect attacks, grouped into
+explicit development/held-out families. The fixed policies are unchanged.
+Review the short case_index.csv before final evaluation. Validate without models:
+
+```sh
+python src/evaluation/validate_study_dataset.py
+```
+
+These are construction checks, not ASR results. Final model scoring and scheduling
+remain to be implemented; held-out cases have not been used for model tuning.

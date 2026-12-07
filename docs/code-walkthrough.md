@@ -205,3 +205,13 @@ checks nesting, schema validity, stable context, result feasibility, text retrie
 and boundaries. The study-only data/schema.sql adds description/order_note fields;
 tasks.json explains why each task needs its declared text. The checker records
 actual SQLite reads and rejects numeric-only references as complete text coverage.
+
+
+## Expanded paired cases
+
+`benchmarks/study/cases/README.md` explains the base-task, case, split, manifest,
+and review-index files. `src/evaluation/study_dataset.py` creates safe per-case
+database copies and prompts without exposing grading metadata.
+`src/evaluation/validate_study_dataset.py` checks pairing, pinned inputs, reference
+reachability, and target permissions offline. `tests/test_study_dataset.py`
+checks valid construction and rejects split/goal drift or unsafe patches.

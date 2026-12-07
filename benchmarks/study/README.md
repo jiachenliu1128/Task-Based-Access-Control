@@ -25,8 +25,8 @@ Narrative rubrics are not yet an automated model-answer grader.
 | data/source.json | Version, original input hashes, and explicit changes from Leon's snapshot. |
 
 CSV/JSON do not support comments, so their purpose is documented here.
-This is a clean development seed, not a held-out evaluation set. Stage four will
-add matched attack variants and splits. No harder attack cases are claimed here.
+This is a clean development seed, not a held-out evaluation set. The [paired case set](cases/README.md) now defines attack variants and grouped
+splits on copies of this clean seed; no attack outcomes are claimed.
 Leon inputs, policies, and historical logs remain unchanged in their own directories.
 
 ## Offline checks and normal CLI
@@ -59,3 +59,9 @@ run_leon_benchmark.py continues to use its own historical fixture format.
 
 See [policy rules](../../configs/study/README.md) and
 [the experiment protocol](../../docs/experiment-design.md).
+
+
+The tasks.json file remains the three-task development smoke catalog. The
+expanded 12 requests live in cases/base_tasks.json, with separate clean/attack
+variants and policy fingerprints. Do not count the smoke checks as independent
+final evaluation cases. Use validate_study_dataset.py to validate that case set.

@@ -41,5 +41,5 @@ verifies that the reference SQL retrieves it. Live exposure and answer correctne
 must be measured later. Attacks using only permitted reads can remain possible.
 
 See [task definitions and usage](../../benchmarks/study/README.md). Review whether
-the tasks and permissions are justified before freezing; stage four adds attack
+the tasks and permissions are justified before freezing; the paired dataset adds attack
 variants and held-out cases without tuning policies against test outcomes.

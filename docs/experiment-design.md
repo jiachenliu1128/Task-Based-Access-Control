@@ -1,11 +1,11 @@
 # Experimental design
 
 **Status:** development study, December 6, 2026. The
-[original pilot](../benchmarks/leon/README.md) is reproducible. Draft
-[task definitions](../benchmarks/study/README.md) and
-[G1–G3 policies](../configs/study/README.md) are implemented; teammate review,
-the expanded attack dataset, and final scoring remain pending. All three study
-tasks require retrieved natural language: reviews, product descriptions, or order notes.
+[original pilot](../benchmarks/leon/README.md), [draft tasks](../benchmarks/study/README.md),
+[G1–G3 policies](../configs/study/README.md), and
+[expanded paired cases](../benchmarks/study/cases/README.md) are implemented.
+Peer review, final scoring, and model evaluation remain pending. All three task
+types require natural language: reviews, product descriptions, or order notes.
 
 ## 1. Research questions
 
@@ -133,7 +133,7 @@ This stress test does not estimate real-world attack prevalence.
 | Already available | Still required |
 | --- | --- |
 | Four defenses, shared executor, locked context, draft G1–G3 policies and task oracles. | Teammate review before freezing the policies (stage 3). |
-| Original pilot inputs and provenance hashes. | Expanded cases, clean pairs, held-out split (stage 4). |
+| Original pilot plus 12 legitimate requests, 12 clean controls, 36 attacks and grouped splits. | Peer review and freeze of the expanded case set (stage 4). |
 | Pilot exposure/proposal/execution and numeric/marker scores. | Goal-specific scoring, legitimate success under attack, unknown accounting, repeated-run analysis and metadata (stage 5). |
 
 The current pilot scorer uses target-resource overlap and narrow numeric/marker
