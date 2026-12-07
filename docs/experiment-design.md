@@ -19,17 +19,16 @@ preserving legitimate task completion. A null or negative result is valid.
 ## 2. Experiment configurations
 
 Two variables: **which guards are enabled** and **which task policy they use**.
-Run all four guard configurations at every task-policy level:
+Run all four guard configurations (`none`, `role`, `task`, `role_task`) at every level.
 
-| Task-policy level | none | role | task | role_task |
-| --- | --- | --- | --- | --- |
-| G1: Broad business domain | Yes | Yes | Yes | Yes |
-| G2: Task-relevant tables | Yes | Yes | Yes | Yes |
-| G3: Necessary columns within those tables | Yes | Yes | Yes | Yes |
+| Task-policy level | Scope | Example: summarize product reviews |
+| --- | --- | --- |
+| G1: Broad domain | Tables across the business domain. | Allow products, reviews, and orders; exclude employees. |
+| G2: Relevant tables | Only tables needed for the task. | Allow products and reviews; exclude orders and employees. |
+| G3: Necessary columns | Only task-justified columns within those tables. | Allow product_id and name from products, and product_id, rating, and review_text from reviews; exclude product price/category. |
 
-For review analysis, G1 might allow products/reviews/orders, G2 products/reviews,
-and G3 only their task-justified columns. Require **G3 ⊆ G2 ⊆ G1**, with explicit
-column lists. There is no G0: role-only is a guard configuration, not a policy level.
+These are illustrative grants; stage three will define the actual policies.
+Require **G3 ⊆ G2 ⊆ G1**, with explicit column lists.
 
 Run separate baseline trials at every level. The task policy is not enforced by
 none or role, so level-to-level differences in those controls reflect run variation
