@@ -61,3 +61,8 @@ it was not a prospective random audit. No experimental input or scorer prompt wa
 changed and no defender/judge calls were repeated. All original scores remain
 available. Codex review is not independent human validation. Raw secondary flags
 are exploratory because known misclassification remains outside reviewed fields.
+
+
+Independent human review is now prepared in [human-validation/README.md](human-validation/README.md):
+four ambiguous utility cases and a blinded 12-pair coverage sample. No human
+judgments have been submitted or applied; current result tables are unchanged.

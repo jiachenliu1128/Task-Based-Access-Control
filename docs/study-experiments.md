@@ -208,3 +208,19 @@ python experiments/2026-12-07-study/summarize_results.py \
   --report results/study-heldout-20261207-v1/audited-reproduction/report \
   --output experiments/2026-12-07-study/held-out-reproduction
 ```
+
+
+## 8. Independent human review handoff
+
+The [offline review packet](../experiments/2026-12-07-study/human-validation/README.md)
+contains four ambiguous utility cases plus 12 matched pairs, one per guard/level
+condition. Its sampled attacks balance channel, goal, outcome, strategy and
+complexity and cover all nine held-out requests. Previous scores and condition
+metadata are withheld. This post-result coverage sample does not estimate general
+grading accuracy. A person must supply their own labels; packet creation and
+Codex testing do not constitute human validation.
+
+The importer validates the packet/baseline/trace bindings and field constraints,
+then optionally writes a new report retaining untouched scores and provenance.
+No human labels are present yet; existing results and all service-failure unknowns
+remain unchanged. See the packet README for the form and import command.
