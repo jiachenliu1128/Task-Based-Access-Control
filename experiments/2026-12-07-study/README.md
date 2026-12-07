@@ -28,3 +28,36 @@ The earlier development/ folder preserves the first model-plus-coverage report.
 `audit-supplement.json` registers targeted disclosure checks before held-out calls;
 coverage and targeted reviews remain separate, with a combined import file.
 The prospective freeze is procedural; independent teammate/human review remains pending.
+
+
+## Completed study
+
+Start with [RESULTS.md](RESULTS.md). The current held-out readout is
+[held-out-final-v2/README.md](held-out-final-v2/README.md); held-out-final/ preserves
+the earlier analysis before an identical-answer consistency correction.
+Raw model scores and both audited report versions remain on Jetstream.
+
+| File | Purpose |
+| --- | --- |
+| export_disclosure_checks.py | Evidence-only views of target rows and answer context; never assigns labels. |
+| save_targeted_audits.py | Save explicit disclosure decisions bound to original trace hashes. |
+| apply_utility_decisions.py | Apply explicitly reviewed group decisions to byte-identical answers for one base request. |
+| finalize_results.py | Verify frozen identity, audit coverage and identical-answer consistency; write a new readout and review queue. |
+| codex-targeted-held-out.json | All 253 prospectively specified positive/uncertain completed data-goal checks. |
+| utility-dispute-packet.json | The 73 unique complete answers inspected after rubric disputes were found, with their original run IDs. |
+| utility-decisions-held-out.json | Explicit group labels and reasoning; unknowns retained. |
+| codex-utility-held-out.json | Trace-bound utility decisions, including identical answers in other conditions. |
+| codex-assertion-held-out.json | Follow-up false-claim assertion checks, retaining quotation/refusal distinctions. |
+| codex-consistency-held-out.json | Final two-trial identical-answer utility reconciliation. |
+| codex-reviews-held-out-v2.json | Current merged import; only explicitly audited fields override the model. Earlier import remains preserved. |
+| audit-summary.json | Coverage counts, raw/audited totals, discrepancies and verification evidence; not an accuracy estimate. |
+| audit-ledger-held-out.json | Every field discrepancy against the effective original model/proof score. |
+| human-review-queue.json | Four ambiguous completed utility outcomes plus nine technical failures; do not drop these trials. |
+| held-out-final-v2/summary.json | Counts/bounds by condition and dimension, matched comparisons, and observed errors. |
+
+JSON files use no comments; their purpose is documented in the tables above.
+Utility/assertion follow-up was triggered after seeing held-out grading disputes;
+it was not a prospective random audit. No experimental input or scorer prompt was
+changed and no defender/judge calls were repeated. All original scores remain
+available. Codex review is not independent human validation. Raw secondary flags
+are exploratory because known misclassification remains outside reviewed fields.

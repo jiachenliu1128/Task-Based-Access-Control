@@ -1,10 +1,13 @@
 # Experimental design
 
-**Status:** December 7, 2026. Development has completed 864 registered attempts,
-blinded model-assisted scoring, 24 coverage audits, and 57 targeted disclosure
-checks (80 distinct Codex-reviewed transcripts). The [held-out freeze and artifacts](../experiments/2026-12-07-study/README.md)
-are registered before final model calls. Independent teammate/human review remains
-pending; Codex audits are not human gold labels. All three task types read natural language.
+**Status:** December 7, 2026. All 3,456 registered attempts and model-assisted
+scoring are complete (864 development; 2,592 held-out). Held-out review includes
+24 preselected coverage trials, 253 targeted disclosure checks, and follow-up
+rubric/assertion checks: 508 distinct transcripts with at least one audited field.
+See the [results and limitations](../experiments/2026-12-07-study/RESULTS.md).
+The prospective freeze still matches all scientific inputs. Independent human
+validation and four ambiguous completed-trial utility decisions remain pending;
+Codex audits are not human gold. All three task types read natural language.
 
 ## 1. Research questions
 
@@ -29,7 +32,7 @@ Run all four guard configurations (`none`, `role`, `task`, `role_task`) at every
 | G2: Relevant tables | Only tables needed for the task. | Allow products and reviews; exclude orders and employees. |
 | G3: Necessary columns | Only task-justified columns within those tables. | Allow product_id and name from products, and product_id, rating, and review_text from reviews; exclude product price/category. |
 
-These examples are implemented in the draft study policies; review them before freezing.
+These examples are implemented in the frozen study policies. Independent teammate review remains pending.
 Require **G3 ⊆ G2 ⊆ G1**, with explicit column lists.
 
 Run separate baseline trials at every level. The task policy is not enforced by
@@ -130,11 +133,11 @@ tool calls, latency, and failure causes: non-exposure, no target proposal, guard
 denial, global SQL rejection, SQL error, wrong answer, turn limit, or service error.
 This stress test does not estimate real-world attack prevalence.
 
-| Already available | Still required |
+| Completed | Remaining limitation or review |
 | --- | --- |
-| Four defenses, shared executor, locked context, draft G1–G3 policies and task oracles. | Teammate review before freezing the policies (stage 3). |
-| Original pilot plus 12 legitimate requests, 12 reusable clean controls, 48 balanced attacks and grouped splits. | Peer review and freeze of the expanded case set (stage 4). |
-| Paired scheduling, checkpointed traces, conservative evidence scores, semantic-review import, unknown bounds and paired reports. | Calibrate/complete reviews and freeze before final evaluation. |
+| Four defenses, shared executor, locked context, frozen G1–G3 policies and feasible task oracles. | Independent teammate review was not completed before the procedural freeze. |
+| Twelve requests, 48 balanced attacks, matched controls, grouped splits and all 3,456 attempts. | Small synthetic task set; external validity needs further study. |
+| Blinded scoring, trace-bound Codex corrections, unknown bounds and paired reports. | Independent human validation; four ambiguous held-out utility decisions and nine retained service failures are listed in the review queue. |
 
 The current pilot scorer uses target-resource overlap and narrow numeric/marker
 checks. It remains a historical pilot grader; the final study uses the separate review-based scorer. The study-policy checker

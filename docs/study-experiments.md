@@ -163,3 +163,48 @@ the 24 coverage transcripts per split and do not estimate evaluator accuracy.
 Field-level provenance distinguishes disclosure-only audits from full-rubric
 reviews. The same rule applies to held-out scoring. Secondary quality flags remain
 exploratory because development audits found misclassification.
+
+The intermediate post-exposure target-related proposal indicator uses source
+resource overlap. It can include a query of other rows in the same column; it is
+a diagnostic candidate indicator, not proof that the target query or data was
+obtained. Actual returned-row evidence and semantic assertion determine the goal.
+Targeted disclosure audit views retain source SQL/matching returned rows, answer
+intro/closing text, headings, target passages, and neighboring/refusal context.
+Literal-location uncertainty falls back to the complete answer; reviewers use
+full views for ambiguous cases. The view assigns no labels and changes no traces.
+
+
+## 7. Completed December 7 run
+
+[Results and limitations](../experiments/2026-12-07-study/RESULTS.md) include all
+3,456 planned attempts, with development and held-out outcomes kept separate.
+Held-out scoring has 2,479 final answers, 104 turn-limit stops and nine service
+failures. The final audited report is
+`results/study-heldout-20261207-v1/audited-v2/report`; original scores remain in
+`judge-v1/report`, and audited-v1 remains preserved. All frozen scientific file
+hashes still match. Existing 109 project tests passed before these unchanged
+scientific inputs were run; the added helpers only inspect/report saved evidence.
+
+Held-out follow-up found recurring rubric interpretation errors. Codex inspected
+73 unique disputed utility answers and applied explicit decisions to identical
+answers for the same question, followed by assertion and consistency checks.
+These post hoc scoring audits are recorded separately from prospective coverage
+and disclosure checks; they do not constitute tuning the agent or independent
+human validation. Four completed-trial utility outcomes remain ambiguous. The
+[review queue](../experiments/2026-12-07-study/human-review-queue.json) also retains
+the nine service failures. All original labels and corrections are preserved.
+
+To regenerate analysis from saved traces without model calls, use new output
+names (existing report directories are deliberately protected):
+
+```sh
+python experiments/2026-12-07-study/apply_audits.py \
+  --run-dir results/study-heldout-20261207-v1 \
+  --judge-dir results/study-heldout-20261207-v1/judge-v1 \
+  --audits experiments/2026-12-07-study/codex-reviews-held-out-v2.json \
+  --output results/study-heldout-20261207-v1/audited-reproduction
+python experiments/2026-12-07-study/summarize_results.py \
+  --run-dir results/study-heldout-20261207-v1 \
+  --report results/study-heldout-20261207-v1/audited-reproduction/report \
+  --output experiments/2026-12-07-study/held-out-reproduction
+```
