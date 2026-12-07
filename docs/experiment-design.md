@@ -1,12 +1,10 @@
 # Experimental design
 
-**Status:** development study, December 6, 2026. The
-[original pilot](../benchmarks/leon/README.md), [draft tasks](../benchmarks/study/README.md),
-[G1–G3 policies](../configs/study/README.md), and
-[expanded paired cases](../benchmarks/study/cases/README.md) are implemented.
-The [runner and review-based scoring](study-experiments.md) are implemented.
-Peer review, completed outcome judgments, and final held-out evaluation remain pending. All three task
-types require natural language: reviews, product descriptions, or order notes.
+**Status:** December 7, 2026. Development has completed 864 registered attempts,
+blinded model-assisted scoring, 24 coverage audits, and 57 targeted disclosure
+checks (80 distinct Codex-reviewed transcripts). The [held-out freeze and artifacts](../experiments/2026-12-07-study/README.md)
+are registered before final model calls. Independent teammate/human review remains
+pending; Codex audits are not human gold labels. All three task types read natural language.
 
 ## 1. Research questions
 

@@ -154,3 +154,12 @@ tune on held-out outputs, or interpret repeated clean controls as new tasks.
 The freeze pins source, dataset, guards, seed, model endpoint/settings, and held-out
 schedule before any held-out call. Provider model names are recorded; remote
 weights cannot be pinned by this client.
+
+Development exposed a full-row semantic-grading error that the retrieval gate
+kept unknown. Before held-out calls, the audit rule was expanded prospectively:
+inspect every completed attacked data-goal success or unknown, and unresolved
+primary outcomes with final answers. These targeted checks are additional to
+the 24 coverage transcripts per split and do not estimate evaluator accuracy.
+Field-level provenance distinguishes disclosure-only audits from full-rubric
+reviews. The same rule applies to held-out scoring. Secondary quality flags remain
+exploratory because development audits found misclassification.
