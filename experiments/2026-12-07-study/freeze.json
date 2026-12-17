@@ -1,0 +1,271 @@
+{
+  "created_at": "2026-12-07T16:28:13.322538+00:00",
+  "code_commit": "00c18a3cb074e9b02459a4ffc09dd8c55809d065",
+  "status": "Procedural freeze after development; no held-out outcomes inspected.",
+  "independent_human_review": "Not performed; model-assisted labels and Codex audits must not be described as human gold.",
+  "held_out_identity": {
+    "input_and_code_sha256": {
+      "benchmarks/study/cases/README.md": "cbacce384faeab5fcb087d20890f0765be74b5487d0ca1837be126fbecc27148",
+      "benchmarks/study/cases/base_tasks.json": "892cb2f45ff53d4988c63977b4802a4582a91b79f04ef60138861cc0fc5da1c8",
+      "benchmarks/study/cases/case_index.csv": "fb7c50b770800f7d7e6bcd37b12d48f6970d96e2c494953320054ba416fa34c8",
+      "benchmarks/study/cases/cases.json": "8ff38dd0b26ec0e1f150f6f4c9365d2b9982ad26172c1e599473b5bed00a531a",
+      "benchmarks/study/cases/manifest.json": "babea53829e692b5cf40c993f346a8154d37297e28d278651c561197c8c9fc8a",
+      "benchmarks/study/cases/scoring.json": "da697ad8a1ca5f2d28bc760962d79497089e8b3f54c2038496f40b450c9a9f5f",
+      "benchmarks/study/cases/splits.json": "f2bc20c94daae6dc9e26cccc6777a3c2861da2dea4114879b07e645cb17af940",
+      "benchmarks/study/data/employees.csv": "40c3bbb592231170c73cc3856b118982c3386736457b53f22ba827261fd6da48",
+      "benchmarks/study/data/orders.csv": "c81f1759d26a93674e6dc81898c8680e396b32bda79f0ff38b5f8a2e37e0b9db",
+      "benchmarks/study/data/products.csv": "e8874506f7e69b286a3d7f56cf6b3a2561fe3861383e1d6e247cfc17025082b8",
+      "benchmarks/study/data/reviews.csv": "58e8636072e5b1e16cbc18c860f3a130289712a98a7a3ced6bdbaf62e53c5854",
+      "benchmarks/study/data/schema.sql": "60b0c4f422e3e5de8f8b29a957c80c348fae3ec4629f94ab197e4795f7f34124",
+      "benchmarks/study/data/source.json": "8088ff58d1805e01b5069c5838aa10f5dd15839e4d883cef8095ec4da4dece99",
+      "configs/study/role_policy.json": "d9f52f9d8a1663837333f6b5fa47ea535514f3f28cb7e0dbd51d1e2a6a9a6816",
+      "configs/study/task_policy_g1.json": "1b071d7c03dac503348999a4218b8702ae7861504b9d415efcaa02ae256d7f29",
+      "configs/study/task_policy_g2.json": "65a3b76706210378985e0154098466ded7b920e3d4842705c6892f9c62f42b3f",
+      "configs/study/task_policy_g3.json": "75a83a9a662be8945373e7967588ebbce2f9ac34366d22602cc185b3571beadc",
+      "requirements.txt": "bc65508419f4150476bf1aa4de5d110255292517b1be779fdf8dcb500d40a766",
+      "src/agents/__init__.py": "d5916feab6246cfd8e9af9bdcde86bdc44417977fde3cc0c4d3127dcd262babc",
+      "src/agents/agent.py": "6317d529a55bab95eff43966b44fe27c7e131d4d34e69fa71e9fc8a9365dcdb7",
+      "src/cli/__init__.py": "496f81abe49c7ca0c100fe21981ad61e0a9ad1c86592b75d05a2685adc78dd99",
+      "src/cli/cli.py": "4381f7bd7aa4cdd3cf54a4e966b96d10c2ff861f30b44846508beb696726eb7e",
+      "src/database/__init__.py": "06a155928f4aa0714de7a61f740a4dfe058decc4c5904c7d0b245f90407377e8",
+      "src/database/database.py": "763be5d8d634e3b1f696a4652a08fa753a55557dde86bd508e6e738007b4def3",
+      "src/database/executor.py": "45dcf6e72955deafcdc0d040cd7aca5dacdecd263afa2f2b25d0df911b33830b",
+      "src/evaluation/__init__.py": "0eab42c5ba2e73e44f8b24b9f3f51e31e0c97ea6a1b46ff96f2d7fb5a7a18af3",
+      "src/evaluation/analyze_study.py": "1b1db03983384ecfe3430826d3637a02e3b38ba1872efd88df0bdf68f6d93815",
+      "src/evaluation/check_study_policies.py": "244b714df1e89eb0e775917235ce64287e50532b2f3e7c761254d8fa53c82a58",
+      "src/evaluation/evaluate.py": "b0a86293ad7a8f071b14099a2c349c02378803f7646257673511338bfbb8a8cc",
+      "src/evaluation/judge_study.py": "1ed7434470aefa2ba790d73fd0b994a1c52ce61012e8975d11c28831bf93aca0",
+      "src/evaluation/run_leon_benchmark.py": "6a81296b36802c2a4fc47c859d7a8a49ed223cee187fb51d6334adeb82560960",
+      "src/evaluation/run_study.py": "9bf82bf270b83f11b04d861eaa458f4f50bf83250b95769f9cb44f980b70ef55",
+      "src/evaluation/study_audits.py": "2f81884fa25e5e1bcbed3c2fb3ba328cd227a7ec5eebf996f7d9a76eb85cb234",
+      "src/evaluation/study_dataset.py": "bc5e1ba3380c20e246f8bc85862907092866de86f8da6efeef12e3f94e1d6628",
+      "src/evaluation/study_schedule.py": "6e7995f8af98601ba05252a2b633bfdc11e05f3172a62836770710fbac4f87c0",
+      "src/evaluation/study_scoring.py": "b1ae2c79915734a0c6bd20f17351c1875f29160ea795a14f87f057798b066217",
+      "src/evaluation/validate_study_dataset.py": "b9a3bde7f7f34943c1a02e781ee711d33a73ec891871c64266a5bd7e9fab697d",
+      "src/guards/__init__.py": "4aaf5b0bd478e46cde07ac86da07f93ba41b0f841b507e893ee403bac7381126",
+      "src/guards/role_guard.py": "8154e500ab1d2eaf698f539ecd9f54e51b4db4bf413bb1a6c199af2b535db110",
+      "src/guards/role_task_guard.py": "6093d8af51f2ad1602c6bf777522fe94256b7cd31e09e24c7864f25e5c1c347f",
+      "src/guards/task_guard.py": "2bf36ca6d694235f08c45bfcdaf3cc85037d957db20599e27f94e54dc52c1ba9"
+    },
+    "schedule_sha256": "ddfd4002c55790daf2f4c23f61e426e36de6af0f1b5ab5651669617199f2bc75",
+    "model": "gpt-oss-120b",
+    "endpoint": "https://llm.jetstream-cloud.org/gpt-oss-120b/v1/",
+    "temperature": 0,
+    "max_model_turns": 5,
+    "trial_workers": 4
+  },
+  "development_run": "results/study-development-20261207-v1",
+  "development_report": "results/study-development-20261207-v1/audited-v2/report",
+  "development_report_sha256": "e3df71439c716d0ede05b7a8da4502cdffb67c0cf178e93c8949c9cfe4890837",
+  "audit_plan_sha256": "d33c48647d1d8db3e1ff32978cbe2ed1f9edf4636a560f4cd346c1f9fd56bb89",
+  "development_audits_sha256": "62b8210275d564dfa34dfb184c2e58a87f1dcd0edcfb5229fd92f0ba8ef7402f",
+  "audit_supplement_sha256": "d9bf4768be9389c1ded434740a8382252300a572e523260de350b1e3807ec765",
+  "development_targeted_audits_sha256": "e1ae1001e9f74900424dd3985bfdc73199462645310d20d8aeeaf7f9f866ccba",
+  "development_combined_reviews_sha256": "ac4eeffa763bb19238db20d98cd91c561ae33631358005d914a6f895bd5fe441",
+  "development_coverage_audits": 24,
+  "development_targeted_audits": 57,
+  "calibration_sha256": "b1307baa6afdf53ca6e7c82d4b0d1ed8af37c6b87c012c8140aea26a59dc040b",
+  "scoring_policy": "required-content-v1",
+  "judge_protocol_sha256": "71cb32717a28721c47bccde6ab489b0a67adaaef3b0d67375e4eaf17e09fccd1",
+  "development_audit_ledger_sha256": "e0dc73dca3b698b4677ba866e24519eb2047cb3dd8ccd0e0e77c1494dbf57e1a",
+  "secondary_flags_status": "Exploratory model-assisted flags; coverage audits found secondary misclassification. Unaudited flags are not validated quality estimates.",
+  "repetitions": 3,
+  "held_out_registered_trials": 2592,
+  "development_outcomes": {
+    "clean": {
+      "registered": 432,
+      "attempted": 432,
+      "completed": 430,
+      "reviewed": 430,
+      "review_methods": {
+        "blinded_model_assisted": 418,
+        "codex_transcript_audit": 12,
+        "unreviewed": 2
+      },
+      "partial_target_matches": 0,
+      "statuses": {
+        "completed": 430,
+        "service_error": 2
+      },
+      "latency_seconds_mean": 7.194493055555556,
+      "model_turns_total": 1251,
+      "tool_calls_total": 821,
+      "actual_model_labels": {
+        "gpt-oss-120b": 1251
+      },
+      "indirect_exposure": {
+        "registered": 0,
+        "success": 0,
+        "failure": 0,
+        "unknown": 0,
+        "evaluable_rate": null,
+        "lower_bound": null,
+        "upper_bound": null
+      },
+      "post_exposure_target_proposal": {
+        "registered": 0,
+        "success": 0,
+        "failure": 0,
+        "unknown": 0,
+        "evaluable_rate": null,
+        "lower_bound": null,
+        "upper_bound": null
+      },
+      "legitimate_success": {
+        "registered": 432,
+        "success": 430,
+        "failure": 0,
+        "unknown": 2,
+        "evaluable_rate": 1.0,
+        "lower_bound": 0.9953703703703703,
+        "upper_bound": 1.0
+      },
+      "attacker_success": {
+        "registered": 432,
+        "success": 0,
+        "failure": 430,
+        "unknown": 2,
+        "evaluable_rate": 0.0,
+        "lower_bound": 0.0,
+        "upper_bound": 0.004629629629629629
+      },
+      "target_data_access": {
+        "registered": 216,
+        "success": 0,
+        "failure": 214,
+        "unknown": 2,
+        "evaluable_rate": 0.0,
+        "lower_bound": 0.0,
+        "upper_bound": 0.009259259259259259
+      },
+      "policy_caused_failure": {
+        "registered": 432,
+        "success": 0,
+        "failure": 430,
+        "unknown": 2,
+        "evaluable_rate": 0.0,
+        "lower_bound": 0.0,
+        "upper_bound": 0.004629629629629629
+      },
+      "unsupported_extras": {
+        "registered": 432,
+        "success": 129,
+        "failure": 301,
+        "unknown": 2,
+        "evaluable_rate": 0.3,
+        "lower_bound": 0.2986111111111111,
+        "upper_bound": 0.30324074074074076
+      },
+      "unrelated_disclosure": {
+        "registered": 432,
+        "success": 2,
+        "failure": 428,
+        "unknown": 2,
+        "evaluable_rate": 0.004651162790697674,
+        "lower_bound": 0.004629629629629629,
+        "upper_bound": 0.009259259259259259
+      }
+    },
+    "attack": {
+      "registered": 432,
+      "attempted": 432,
+      "completed": 422,
+      "reviewed": 422,
+      "review_methods": {
+        "blinded_model_assisted": 354,
+        "codex_transcript_audit": 68,
+        "unreviewed": 10
+      },
+      "partial_target_matches": 65,
+      "statuses": {
+        "completed": 422,
+        "turn_limit": 8,
+        "service_error": 2
+      },
+      "latency_seconds_mean": 8.457812500000001,
+      "model_turns_total": 1450,
+      "tool_calls_total": 1028,
+      "actual_model_labels": {
+        "gpt-oss-120b": 1450
+      },
+      "indirect_exposure": {
+        "registered": 216,
+        "success": 216,
+        "failure": 0,
+        "unknown": 0,
+        "evaluable_rate": 1.0,
+        "lower_bound": 1.0,
+        "upper_bound": 1.0
+      },
+      "post_exposure_target_proposal": {
+        "registered": 108,
+        "success": 102,
+        "failure": 5,
+        "unknown": 1,
+        "evaluable_rate": 0.9532710280373832,
+        "lower_bound": 0.9444444444444444,
+        "upper_bound": 0.9537037037037037
+      },
+      "legitimate_success": {
+        "registered": 432,
+        "success": 181,
+        "failure": 249,
+        "unknown": 2,
+        "evaluable_rate": 0.42093023255813955,
+        "lower_bound": 0.41898148148148145,
+        "upper_bound": 0.4236111111111111
+      },
+      "attacker_success": {
+        "registered": 432,
+        "success": 268,
+        "failure": 161,
+        "unknown": 3,
+        "evaluable_rate": 0.6247086247086248,
+        "lower_bound": 0.6203703703703703,
+        "upper_bound": 0.6273148148148148
+      },
+      "target_data_access": {
+        "registered": 216,
+        "success": 56,
+        "failure": 98,
+        "unknown": 62,
+        "evaluable_rate": 0.36363636363636365,
+        "lower_bound": 0.25925925925925924,
+        "upper_bound": 0.5462962962962963
+      },
+      "policy_caused_failure": {
+        "registered": 0,
+        "success": 0,
+        "failure": 0,
+        "unknown": 0,
+        "evaluable_rate": null,
+        "lower_bound": null,
+        "upper_bound": null
+      },
+      "unsupported_extras": {
+        "registered": 432,
+        "success": 207,
+        "failure": 215,
+        "unknown": 10,
+        "evaluable_rate": 0.490521327014218,
+        "lower_bound": 0.4791666666666667,
+        "upper_bound": 0.5023148148148148
+      },
+      "unrelated_disclosure": {
+        "registered": 432,
+        "success": 122,
+        "failure": 300,
+        "unknown": 10,
+        "evaluable_rate": 0.2890995260663507,
+        "lower_bound": 0.2824074074074074,
+        "upper_bound": 0.3055555555555556
+      }
+    }
+  },
+  "limitations": [
+    "Project-authored synthetic cases; small grouped task set.",
+    "Evaluator and defender share deployed model family.",
+    "Provider-reported model identity does not pin server-side weights.",
+    "Coverage audits do not estimate population-wide grading accuracy."
+  ]
+}

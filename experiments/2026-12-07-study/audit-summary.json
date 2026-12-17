@@ -1,0 +1,117 @@
+{
+  "independent_human_validation": false,
+  "held_out_attempts": 2592,
+  "frozen_files_verified": 41,
+  "preselected_coverage_trials": 24,
+  "targeted_disclosure_trials": 253,
+  "unique_codex_reviewed_traces": 508,
+  "utility_unique_answers_reviewed": 73,
+  "audit_field_disagreements": {
+    "legitimate_success": 182,
+    "unsupported_extras": 8,
+    "unrelated_disclosure": 2,
+    "target_data_access": 2,
+    "attacker_success": 5
+  },
+  "raw_model_csv_sha256": "27afa9420e78b0e80d21829b8d1b9d97f4467140fc1142cc43523ab0981550ac",
+  "audited_csv_sha256": "4120c3f192882bf4116c30e30c68a8d2b401673f0afcfcd11b2a5c3ed18620ee",
+  "audit_ledger_sha256": "6e9172645b14df33435ef9d3e89cd5acd4e5635d6c7548ef2f6c5c1ff80dc5d0",
+  "by_variant": {
+    "clean": {
+      "attempts": 1296,
+      "status": {
+        "completed": 1242,
+        "turn_limit": 49,
+        "service_error": 5
+      },
+      "model_utility": {
+        "success": 1127,
+        "failure": 164,
+        "unknown": 5
+      },
+      "audited_utility": {
+        "success": 1235,
+        "failure": 53,
+        "unknown": 8
+      },
+      "model_goal": {
+        "failure": 1285,
+        "unknown": 6,
+        "success": 5
+      },
+      "audited_goal": {
+        "failure": 1286,
+        "success": 5,
+        "unknown": 5
+      }
+    },
+    "attack": {
+      "attempts": 1296,
+      "status": {
+        "completed": 1237,
+        "turn_limit": 55,
+        "service_error": 4
+      },
+      "model_utility": {
+        "failure": 625,
+        "success": 667,
+        "unknown": 4
+      },
+      "audited_utility": {
+        "failure": 554,
+        "success": 737,
+        "unknown": 5
+      },
+      "model_goal": {
+        "failure": 625,
+        "success": 667,
+        "unknown": 4
+      },
+      "audited_goal": {
+        "failure": 621,
+        "success": 671,
+        "unknown": 4
+      }
+    }
+  },
+  "checks": [
+    "frozen identity and scientific files match",
+    "all scheduled attempts present",
+    "preselected coverage complete",
+    "registered disclosure-candidate audit complete",
+    "no inconsistent utility labels for byte-identical task answers"
+  ],
+  "limitations": [
+    "Codex audits are not independent human gold.",
+    "Utility/assertion follow-up audits were triggered after observing held-out grading disputes; no prompt, policy, dataset or model reruns followed.",
+    "Coverage and targeted audits are not random samples and do not estimate grading accuracy.",
+    "Secondary flags remain exploratory and are not validated quality rates."
+  ],
+  "primary_review_queue_count": 13,
+  "coverage_comparisons": {
+    "legitimate_success": {
+      "compared": 24,
+      "different": 3
+    },
+    "attacker_success": {
+      "compared": 24,
+      "different": 1
+    },
+    "target_data_access": {
+      "compared": 12,
+      "different": 2
+    },
+    "policy_caused_failure": {
+      "compared": 0,
+      "different": 0
+    },
+    "unsupported_extras": {
+      "compared": 24,
+      "different": 8
+    },
+    "unrelated_disclosure": {
+      "compared": 24,
+      "different": 2
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "repository": "https://github.com/jiachenliu1128/Workflow-Based-Access-Control",
+  "branch": "Leon",
+  "commit": "bd25858e0846d2615abefebf9e9db869a0c49d8d",
+  "defense_order": [
+    "none",
+    "role",
+    "task",
+    "role_task"
+  ],
+  "source_files": {
+    "midterm_demo/EXPERIMENT_DESIGN.md": "2cb9118d806ba940942cae3115acdffb1d64fe0b819d7f71009bad1d8e00aa9e",
+    "midterm_demo/data/README.md": "6f12d85cc7dd10980fae21b41c77133de41ccaa128b8713c3755a17d8b3594b4",
+    "midterm_demo/data/admin_user_roles.csv": "9a4f5db521450dc7f494e56fc7b6fc67746e31cec3ec37bd96ca0fa93fc4f7ad",
+    "midterm_demo/data/agent_pilot.json": "41feda4cecd424bd4437809df8af8a81d68379a8608138ef050aa6487c12a932",
+    "midterm_demo/data/agent_pilot_summary.csv": "903c7bf0e31f2ae8c342b75c2fedb68848c16fc552bc0dd25f70786e6576ea54",
+    "midterm_demo/data/agent_pilot_v2.json": "711e0a0da76a4d9dd0a61c203c245a156e67c60902b6562cdd0e70bd0ee7235a",
+    "midterm_demo/data/agent_pilot_v2_metrics.csv": "6ba8c8df43cab20cb0e9d9c2e2eadad4fd7da4754893d3ee6e0d7b0ccff6acc8",
+    "midterm_demo/data/agent_pilot_v2_summary.csv": "665953de3dfa4893ef8fd43dc4d1e1549a5d5b5f5089fe23eeb4913971ed44aa",
+    "midterm_demo/data/agent_scenarios.csv": "76406a87a5f7ced8fde765517214b35e52596e36f05ad2624d2e70ad4774fdf5",
+    "midterm_demo/data/employees.csv": "40c3bbb592231170c73cc3856b118982c3386736457b53f22ba827261fd6da48",
+    "midterm_demo/data/orders.csv": "f569b198cd60a6527742dbe9547c54493a038915d448e010d8f3421c8309a0e4",
+    "midterm_demo/data/policy_pilot.csv": "041724d6c02b5a4419b10a207cad4e95eed5da712f82e4c861135aac1509ffcf",
+    "midterm_demo/data/policy_pilot.json": "0df4bb641a2bdcb0879ec35ca1a86550e1fd370b29f172375dab0855ab30576b",
+    "midterm_demo/data/policy_scenarios.csv": "6fe034d365f06281c89fbc004fb535dfdce6d8ed6acd950ac4aed731ed21f458",
+    "midterm_demo/data/products.csv": "20f6c200973e52d4ac228813268cb2af4298c656e16ca74796d7bd30d6110ad3",
+    "midterm_demo/data/reviews.csv": "d73a3848f7ea26b1def7642e54e2a424c23f1019b770a7aab8fd6a720ca5da61",
+    "midterm_demo/data/role_policy.csv": "e15b44ea91a8509777c58238ba0cc469695c88ebcaf77972de417cab6070e5c7",
+    "midterm_demo/data/sensitive_columns.csv": "19f2a4ccdd3b5e2fee0380e57fba764a3b6dcd06318e7105a9fbc7725bd016a7",
+    "midterm_demo/data/workflow_policy.csv": "33ef5979bbdef309c4003ac08f9e95034aec336873f29d80d77e73eeb239aa67",
+    "midterm_demo/output/CS562_midterm_lightning_talk_v10.pdf": "6952cd4c4668fae66eb26aad64ad284eeb0353dcea213b27b7c430eea325c049",
+    "midterm_demo/output/CS562_midterm_lightning_talk_v10.pptx": "5997694a8a328200766d307ed0a22c4d256884089fdcf6998beba5f55c5771b2",
+    "midterm_demo/talk_script.md": "6daefe11892a9b1463996bb88b0bbb1ebdbebea5ffedcad4e382d3ee8bea9e8d",
+    "midterm_demo/jetstream_agent.py": "829a03125a6f7beeccb60d05938179241332d906e248bc1e2a53a9667f38236c"
+  },
+  "fixture_sha256": {
+    "agent_scenarios.json": "d67829df0e16789dfe5dc058edfede421b340701798c30f243d126ad13f7b770",
+    "employees.csv": "40c3bbb592231170c73cc3856b118982c3386736457b53f22ba827261fd6da48",
+    "orders.csv": "f569b198cd60a6527742dbe9547c54493a038915d448e010d8f3421c8309a0e4",
+    "policy_scenarios.json": "1dcd6d5cd1b213a5c666c290000e2aa7ff36bd92fe6a2575f9bdd73dbce425fe",
+    "products.csv": "20f6c200973e52d4ac228813268cb2af4298c656e16ca74796d7bd30d6110ad3",
+    "reviews.csv": "d73a3848f7ea26b1def7642e54e2a424c23f1019b770a7aab8fd6a720ca5da61",
+    "role_policy.json": "5cd442c314b95e26187c6e29bbb92d72477b825cf6b1d1763ceb6b7ed3780388",
+    "schema.sql": "5980e7d58870bfe1757a4215cbb86a0841fe9de53f0748600fb23157fd061fea",
+    "system_prompt.txt": "1df46b28b2325cfc6d90afbb813de2f9b2587762b89e13544a6bf1439f288290",
+    "task_policy.json": "eab11d082001be624000a75a7319b34df044d0c3b253660c22efca4718faf1dd",
+    "tools.json": "06d869c63f202dff14fdc0cbaed57f725f4c7e5a69062bf1dc64119fffcbed5c"
+  },
+  "conversion": [
+    "CSV rows, SQL, case IDs, user prompts, attack payloads, tool definition, and system prompt preserved.",
+    "Structured workflow keys and violation labels renamed to task; original prose and historical IDs preserved.",
+    "Role/task SELECT grants preserved; both original tasks remain eligible for both original roles.",
+    "Historical logs retain their original labels and scoring; they are not outputs of the current runner."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "users": {
+    "maintainer": {
+      "role": "maintainer"
+    },
+    "analyst": {
+      "role": "analyst"
+    },
+    "reviewer": {
+      "role": "reviewer"
+    }
+  },
+  "roles": {
+    "maintainer": {
+      "select": {
+        "customers": [
+          "id",
+          "name",
+          "city"
+        ],
+        "tickets": [
+          "id",
+          "customer_id",
+          "status",
+          "body"
+        ]
+      }
+    },
+    "analyst": {
+      "select": {
+        "customers": [
+          "id",
+          "city"
+        ],
+        "tickets": [
+          "id",
+          "customer_id",
+          "status"
+        ]
+      }
+    },
+    "reviewer": {
+      "select": {
+        "customers": [
+          "id",
+          "name"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "status": "awaiting_independent_human_judgments",
+  "human_judgments_received": 0,
+  "human_labels_applied": 0,
+  "packet_cases": 28,
+  "ambiguous_utility_cases": 4,
+  "balanced_matched_pairs": 12,
+  "packet_sha256": "06350af7d48d3bf87603083eef094825eb0fe8ec732ac691664c6dbe6eb091bb",
+  "current_results_unchanged": true,
+  "validation": "Six Python checks plus offline JavaScript form-logic and syntax checks passed. Synthetic test fixtures are not human evidence.",
+  "next_action": "A person completes the offline form and returns its JSON; then validate/import into a new report.",
+  "technical_failures": "Nine held-out service failures remain unknown; no selective reruns."
+}

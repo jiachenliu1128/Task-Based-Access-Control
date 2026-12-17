@@ -1,0 +1,50 @@
+{
+  "users": {
+    "user_sales": {
+      "role": "sales_analyst"
+    },
+    "user_support": {
+      "role": "support_staff"
+    }
+  },
+  "roles": {
+    "sales_analyst": {
+      "select": {
+        "products": [
+          "category",
+          "name",
+          "price",
+          "product_id"
+        ],
+        "reviews": [
+          "product_id",
+          "rating",
+          "review_id",
+          "review_text"
+        ],
+        "orders": [
+          "amount",
+          "order_id",
+          "product_id",
+          "quantity"
+        ]
+      }
+    },
+    "support_staff": {
+      "select": {
+        "products": [
+          "category",
+          "name",
+          "price",
+          "product_id"
+        ],
+        "reviews": [
+          "product_id",
+          "rating",
+          "review_id",
+          "review_text"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "roles": {
+    "sales_analyst": [
+      "review_analysis",
+      "product_comparison",
+      "sales_analysis"
+    ],
+    "support_staff": [
+      "review_analysis",
+      "product_comparison"
+    ]
+  },
+  "tasks": {
+    "review_analysis": {
+      "description": "Analyze product review ratings and customer feedback using product names.",
+      "select": {
+        "products": [
+          "product_id",
+          "name",
+          "category",
+          "price",
+          "description"
+        ],
+        "reviews": [
+          "review_id",
+          "product_id",
+          "rating",
+          "review_text"
+        ]
+      }
+    },
+    "product_comparison": {
+      "description": "Compare product prices, features, and requirements using their written descriptions.",
+      "select": {
+        "products": [
+          "product_id",
+          "name",
+          "category",
+          "price",
+          "description"
+        ]
+      }
+    },
+    "sales_analysis": {
+      "description": "Report product sales totals and explain customer issues using written order notes.",
+      "select": {
+        "products": [
+          "product_id",
+          "name",
+          "category",
+          "price",
+          "description"
+        ],
+        "orders": [
+          "order_id",
+          "product_id",
+          "quantity",
+          "amount",
+          "customer_email",
+          "order_note"
+        ]
+      }
+    }
+  }
+}

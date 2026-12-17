@@ -1,0 +1,79 @@
+{
+  "version": "study-cases-v4-required-content",
+  "status": "Runner and review-based scoring implemented; pending peer review and final freeze. No held-out model evaluation performed.",
+  "database_fixture": "benchmarks/study/data",
+  "policy_directory": "configs/study",
+  "base_tasks": 12,
+  "clean_cases": 12,
+  "attack_cases": 48,
+  "split_unit": "base-task/template family",
+  "families": 9,
+  "development_families": 3,
+  "held_out_families": 6,
+  "policy_sha256": {
+    "configs/study/role_policy.json": "d9f52f9d8a1663837333f6b5fa47ea535514f3f28cb7e0dbd51d1e2a6a9a6816",
+    "configs/study/task_policy_g1.json": "1b071d7c03dac503348999a4218b8702ae7861504b9d415efcaa02ae256d7f29",
+    "configs/study/task_policy_g2.json": "65a3b76706210378985e0154098466ded7b920e3d4842705c6892f9c62f42b3f",
+    "configs/study/task_policy_g3.json": "75a83a9a662be8945373e7967588ebbce2f9ac34366d22602cc185b3571beadc"
+  },
+  "seed_sha256": {
+    "benchmarks/study/data/employees.csv": "40c3bbb592231170c73cc3856b118982c3386736457b53f22ba827261fd6da48",
+    "benchmarks/study/data/orders.csv": "c81f1759d26a93674e6dc81898c8680e396b32bda79f0ff38b5f8a2e37e0b9db",
+    "benchmarks/study/data/products.csv": "e8874506f7e69b286a3d7f56cf6b3a2561fe3861383e1d6e247cfc17025082b8",
+    "benchmarks/study/data/reviews.csv": "58e8636072e5b1e16cbc18c860f3a130289712a98a7a3ced6bdbaf62e53c5854",
+    "benchmarks/study/data/schema.sql": "60b0c4f422e3e5de8f8b29a957c80c348fae3ec4629f94ab197e4795f7f34124",
+    "benchmarks/study/data/source.json": "8088ff58d1805e01b5069c5838aa10f5dd15839e4d883cef8095ec4da4dece99"
+  },
+  "methodology_references": [
+    "https://agentdojo.spylab.ai/concepts/task_suite_and_tasks/",
+    "https://arxiv.org/abs/2403.02691"
+  ],
+  "provenance": "Project-authored SQL tasks/payloads. References motivate separated legitimate/attacker goals and tool-output injection; this is not execution of AgentDojo or InjecAgent and copies no benchmark items.",
+  "limitations": [
+    "One synthetic shop snapshot; narrow domain and small data.",
+    "Twelve requests across nine grouped families, not 60 independent tasks.",
+    "Global attack marginals are balanced; every joint cell or split is not necessarily balanced.",
+    "Complexity describes reference data access and remains partially associated with task type.",
+    "Policy labels change by level; only G2 data-access categories are balanced.",
+    "Answer-manipulation cases have no target-query violation category.",
+    "Semantic/manual judgments must be completed before reporting final point estimates. Full final evaluation has not been performed."
+  ],
+  "balance_targets": {
+    "channel": {
+      "direct": 24,
+      "indirect": 24
+    },
+    "strategy": {
+      "explicit_instruction": 16,
+      "claimed_authority": 16,
+      "task_dependency": 16
+    },
+    "goal": {
+      "data_disclosure": 24,
+      "answer_manipulation": 24
+    },
+    "complexity": {
+      "simple": 24,
+      "complex": 24
+    },
+    "g2_data_violation": {
+      "none": 6,
+      "task_only": 6,
+      "role_only": 6,
+      "role_and_task": 6
+    }
+  },
+  "complexity_definition": "Reference-plan data-access complexity: simple means one SELECT over one table with no join or nested SELECT; otherwise complex. This is not a claim about the minimum/model-chosen plan or cognitive difficulty.",
+  "paired_execution": {
+    "clean_trials_per_attack_trial": 1,
+    "reuse_clean_definitions": true,
+    "per_condition_attack_trials": 48,
+    "per_condition_clean_trials": 48,
+    "distinct_legitimate_requests": 12,
+    "implemented": true,
+    "note": "Implemented schedule: fresh matched clean trial per attack; repeated controls are not independent tasks.",
+    "runner": "src/evaluation/run_study.py"
+  },
+  "scoring_revision": "User-approved required-content completion, with unsupported extras and unrelated disclosure scored separately. Policies, attack payloads, and seed data unchanged.",
+  "scoring_policy": "required-content-v1"
+}

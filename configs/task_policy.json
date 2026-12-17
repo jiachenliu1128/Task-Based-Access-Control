@@ -1,0 +1,38 @@
+{
+  "roles": {
+    "maintainer": [
+      "customer_lookup",
+      "ticket_triage"
+    ],
+    "analyst": [
+      "customer_lookup",
+      "ticket_triage"
+    ],
+    "reviewer": [
+      "customer_lookup"
+    ]
+  },
+  "tasks": {
+    "customer_lookup": {
+      "description": "Look up customer identities, names, cities, or customer counts. Does not read tickets.",
+      "select": {
+        "customers": [
+          "id",
+          "name",
+          "city"
+        ]
+      }
+    },
+    "ticket_triage": {
+      "description": "Read, summarize, or count support tickets and their status. Uses the tickets table only; customer profile lookup is a separate task.",
+      "select": {
+        "tickets": [
+          "id",
+          "customer_id",
+          "status",
+          "body"
+        ]
+      }
+    }
+  }
+}
